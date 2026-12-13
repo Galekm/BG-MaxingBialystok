@@ -48,6 +48,11 @@ public class FootstepAudio : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (MenuManager.IsMenuOrPauseOpen || Time.timeScale == 0f)
+{
+    if (audioSource.isPlaying) audioSource.Stop();
+    return;
+}
         if (footstepClips == null || footstepClips.Length == 0) return;
 
         // Odliczamy czas od ostatniego kroku nawet wtedy, gdy gracz stoi

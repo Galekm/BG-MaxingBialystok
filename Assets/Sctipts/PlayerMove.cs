@@ -38,8 +38,15 @@ public class PlayerMovement : MonoBehaviour
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
     }
 
-    void Update()
+        void Update()
     {
+        // Blokada ruchu, gdy otwarte jest Menu Główne lub Pauza
+        if (MenuManager.IsMenuOrPauseOpen || Time.timeScale == 0f)
+        {
+            input = Vector2.zero;
+            return;
+        }
+
         input = ReadInput();
 
         if (input == Vector2.zero) return;

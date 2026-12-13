@@ -11,6 +11,8 @@ public class PlayerInteractor : MonoBehaviour
 
     private void Update()
     {
+        if (MenuManager.IsMenuOrPauseOpen || Time.timeScale == 0f) return;
+
         // Blokada interakcji podczas pauzy
       if (Time.timeScale == 0f) return;
 
