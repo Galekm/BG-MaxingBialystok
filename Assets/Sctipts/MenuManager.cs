@@ -2,19 +2,28 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+#endif
 
 public class MenuManager : MonoBehaviour
 {
-    [Header("Panels (leave empty to auto-create)")]
+    [Header("Panele UI (zostaw puste, aby wygenerować automatycznie)")]
     public GameObject panelGlowne;
     public GameObject panelPauzy;
 
-    [Header("Settings")]
-    public string nazwaScenyGry = ""; // np. "SampleScene" — puste = zostajemy w tej scenie
+    [Header("Ustawienia")]
+    public string nazwaScenyGry = ""; // puste = zostajemy na obecnej scenie
+
+    public static bool IsMenuOrPauseOpen =>
+        (instance != null) &&
+        ((instance.panelGlowne != null && instance.panelGlowne.activeSelf) ||
+         (instance.panelPauzy != null && instance.panelPauzy.activeSelf));
 
     static MenuManager instance;
 
-    // Automatycznie tworzy MenuManager i caly UI przy starcie gry
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Init()
     {
@@ -23,9 +32,6 @@ public class MenuManager : MonoBehaviour
         var go = new GameObject("MenuManager");
         instance = go.AddComponent<MenuManager>();
         DontDestroyOnLoad(go);
-        instance.BuildUI();
-
-        Debug.Log("[MenuManager] Automatyczne menu wlaczone.");
     }
 
     void Awake()
@@ -38,33 +44,53 @@ public class MenuManager : MonoBehaviour
         instance = this;
         DontDestroyOnLoad(gameObject);
 
+        EnsureEventSystem();
         BuildUI();
+    }
+
+    void EnsureEventSystem()
+    {
+        if (FindAnyObjectByType<EventSystem>() != null) return;
+
+        var esGo = new GameObject("EventSystem");
+        esGo.AddComponent<EventSystem>();
+        DontDestroyOnLoad(esGo);
+
+#if ENABLE_INPUT_SYSTEM
+        esGo.AddComponent<InputSystemUIInputModule>();
+#else
+        esGo.AddComponent<StandaloneInputModule>();
+#endif
     }
 
     void BuildUI()
     {
-        // Canvas
         if (panelGlowne == null || panelPauzy == null)
         {
-            var canvasGo = new GameObject("Canvas");
-            canvasGo.AddComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasGo.AddComponent<CanvasScaler>();
+            var canvasGo = new GameObject("MenuCanvas");
+            // Przypinamy Canvas pod MenuManager, żeby przetrwał zmianę sceny!
+            canvasGo.transform.SetParent(transform, false);
+
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 100; // Zawsze na wierzchu innych UI
+
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(640, 360); // Zgodnie z Waszym GDD!
+
             canvasGo.AddComponent<GraphicRaycaster>();
 
-            // Panel glowne
-            panelGlowne = CreatePanel(canvasGo.transform, "PanelGlowne", true);
+            // Panel główny
+            panelGlowne = CreatePanel(canvasGo.transform, "PanelGlowne", true, new Color(0.1f, 0.1f, 0.14f, 0.95f));
+            CreateButton(panelGlowne.transform, "Start gry", WczytajGre, new Vector2(0, 30));
+            CreateButton(panelGlowne.transform, "Wyjdź", Wyjdz, new Vector2(0, -30));
 
             // Panel pauzy
-            panelPauzy = CreatePanel(canvasGo.transform, "PanelPauzy", false);
-
-            // Przyciski w panelu glownym
-            CreateButton(panelGlowne.transform, "Start gry", () => StartGry(), new Vector2(0, 60));
-            CreateButton(panelGlowne.transform, "Wyjdz", () => Wyjdz(), new Vector2(0, -20));
-
-            // Przyciski w panelu pauzy
-            CreateButton(panelPauzy.transform, "Wznow", () => Wznow(), new Vector2(0, 40));
-            CreateButton(panelPauzy.transform, "Menu glowne", () => StartGry(), new Vector2(0, -20));
-            CreateButton(panelPauzy.transform, "Wyjdz", () => Wyjdz(), new Vector2(0, -80));
+            panelPauzy = CreatePanel(canvasGo.transform, "PanelPauzy", false, new Color(0f, 0f, 0f, 0.7f));
+            CreateButton(panelPauzy.transform, "Wznów", Wznow, new Vector2(0, 50));
+            CreateButton(panelPauzy.transform, "Menu główne", WrocDoMenu, new Vector2(0, 0));
+            CreateButton(panelPauzy.transform, "Wyjdź", Wyjdz, new Vector2(0, -50));
         }
 
         Time.timeScale = 1f;
@@ -72,7 +98,7 @@ public class MenuManager : MonoBehaviour
         if (panelPauzy != null) panelPauzy.SetActive(false);
     }
 
-    GameObject CreatePanel(Transform parent, string name, bool active)
+    GameObject CreatePanel(Transform parent, string name, bool active, Color bgColor)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -84,15 +110,15 @@ public class MenuManager : MonoBehaviour
         rt.offsetMax = Vector2.zero;
 
         var img = go.AddComponent<Image>();
-        img.color = new Color(0, 0, 0, 0.6f);
+        img.color = bgColor;
 
         go.SetActive(active);
         return go;
     }
 
-    void CreateButton(Transform parent, string buttonName, UnityAction action, Vector2 anchoredPos)
+    void CreateButton(Transform parent, string buttonText, UnityAction action, Vector2 anchoredPos)
     {
-        var go = new GameObject(buttonName);
+        var go = new GameObject("Btn_" + buttonText);
         go.transform.SetParent(parent, false);
 
         var rt = go.AddComponent<RectTransform>();
@@ -100,18 +126,21 @@ public class MenuManager : MonoBehaviour
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = anchoredPos;
-        rt.sizeDelta = new Vector2(200, 40);
+        rt.sizeDelta = new Vector2(180, 36);
+
+        // WAŻNE: Przycisk musi mieć Image, żeby był widoczny i klikalny!
+        var img = go.AddComponent<Image>();
+        img.color = Color.white;
 
         var btn = go.AddComponent<Button>();
         var colors = btn.colors;
-        colors.normalColor = new Color(0.2f, 0.6f, 1f, 1f);
-        colors.highlightedColor = new Color(0.3f, 0.7f, 1f, 1f);
-        colors.pressedColor = new Color(0.1f, 0.5f, 0.8f, 1f);
+        colors.normalColor = new Color(0.24f, 0.43f, 0.61f, 1f);     // Błękit z palety GDD
+        colors.highlightedColor = new Color(0.31f, 0.82f, 0.77f, 1f); // Turkus Echa przy najechaniu
+        colors.pressedColor = new Color(0.17f, 0.23f, 0.40f, 1f);
         btn.colors = colors;
 
         btn.onClick.AddListener(action);
 
-        // Tekst na przycisku
         var textGo = new GameObject("Text");
         textGo.transform.SetParent(go.transform, false);
         var trt = textGo.AddComponent<RectTransform>();
@@ -121,9 +150,10 @@ public class MenuManager : MonoBehaviour
         trt.offsetMax = Vector2.zero;
 
         var txt = textGo.AddComponent<Text>();
-        txt.text = buttonName;
+        txt.text = buttonText;
         txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        txt.fontSize = 18;
+        txt.fontSize = 16;
+        txt.color = Color.white;
         txt.alignment = TextAnchor.MiddleCenter;
     }
 
@@ -132,7 +162,7 @@ public class MenuManager : MonoBehaviour
         if (panelGlowne != null && panelGlowne.activeSelf)
             return;
 
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (WasEscapePressed())
         {
             if (panelPauzy != null && panelPauzy.activeSelf)
                 Wznow();
@@ -141,18 +171,35 @@ public class MenuManager : MonoBehaviour
         }
     }
 
+    bool WasEscapePressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Escape);
+#endif
+    }
+
     public void StartGry()
     {
         if (panelGlowne != null) panelGlowne.SetActive(false);
+        if (panelPauzy != null) panelPauzy.SetActive(false);
         Time.timeScale = 1f;
     }
 
     public void WczytajGre()
     {
-        if (!string.IsNullOrEmpty(nazwaScenyGry))
+        if (!string.IsNullOrEmpty(nazwaScenyGry) && SceneManager.GetActiveScene().name != nazwaScenyGry)
             SceneManager.LoadScene(nazwaScenyGry);
-        else
-            StartGry();
+
+        StartGry();
+    }
+
+    public void WrocDoMenu()
+    {
+        if (panelPauzy != null) panelPauzy.SetActive(false);
+        if (panelGlowne != null) panelGlowne.SetActive(true);
+        Time.timeScale = 1f;
     }
 
     public void Pauza()
