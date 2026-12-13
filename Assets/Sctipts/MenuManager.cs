@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using OneHundredDays.Core;
 #endif
 
 public class MenuManager : MonoBehaviour
@@ -180,12 +181,18 @@ public class MenuManager : MonoBehaviour
 #endif
     }
 
-    public void StartGry()
+   public void StartGry()
+{
+    if (panelGlowne != null) panelGlowne.SetActive(false);
+    if (panelPauzy != null) panelPauzy.SetActive(false);
+    Time.timeScale = 1f;
+
+    // Uruchamiamy Dzień 1 i cały silnik gry, jeśli nie jest jeszcze uruchomiony
+    if (GameManager.Instance != null && GameManager.Instance.State == null)
     {
-        if (panelGlowne != null) panelGlowne.SetActive(false);
-        if (panelPauzy != null) panelPauzy.SetActive(false);
-        Time.timeScale = 1f;
+        GameManager.Instance.StartNewGame();
     }
+}
 
     public void WczytajGre()
     {
