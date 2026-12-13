@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4c14934798ae4c44eb55117a03752740
+guid: 98420805b31b1004c8ebba4b73b4f04d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6636361135747025162
-    second: frame_005_0
+      213: -1808982527863717971
+    second: frame_000_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -51,7 +51,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -111,17 +111,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: frame_005_0
+      name: frame_000_0
       rect:
         serializedVersion: 2
         x: 20
         y: 14
         width: 36
-        height: 49
+        height: 48
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a09c861ca47191c50800000000000000
-      internalID: 6636361135747025162
+      spriteID: daf7bcda9f335e6e0800000000000000
+      internalID: -1808982527863717971
       vertices: []
       indices: 
       edges: []
@@ -150,7 +163,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      frame_005_0: 6636361135747025162
+      frame_000_0: -1808982527863717971
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
