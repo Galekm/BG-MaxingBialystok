@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Ruch postaci w grze 2D z widokiem z góry (WASD / strzałki), ze stałą prędkością.
+/// Ruch postaci w grze 2D z widokiem z góry w 8 kierunkach (WASD / strzałki), ze stałą prędkością.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerMovement : MonoBehaviour
@@ -13,10 +13,10 @@ public class PlayerMovement : MonoBehaviour
     [Min(0f)] public float moveSpeed = 4f;
 
     [Header("Opcje")]
-    [Tooltip("Włącz, aby wyłączyć ruch po skosie")]
+    [Tooltip("Wyłączone = pełny ruch w 8 kierunkach (również po skosie)")]
     public bool fourDirectionsOnly = false;
-    [Tooltip("Obraca sprite w lewo/prawo")]
-    public bool flipSprite = true;
+    [Tooltip("Wyłączone, ponieważ masz osobne animacje na lewo i prawo")]
+    public bool flipSprite = false;
 
     /// <summary>Ostatni kierunek ruchu (przydatny do animacji i interakcji).</summary>
     public Vector2 FacingDirection { get; private set; } = Vector2.down;
@@ -38,9 +38,8 @@ public class PlayerMovement : MonoBehaviour
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
     }
 
-        void Update()
+    void Update()
     {
-        // Blokada ruchu, gdy otwarte jest Menu Główne lub Pauza
         if (MenuManager.IsMenuOrPauseOpen || Time.timeScale == 0f)
         {
             input = Vector2.zero;
@@ -85,21 +84,20 @@ public class PlayerMovement : MonoBehaviour
         var kb = Keyboard.current;
         if (kb == null) return move;
 
-        if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x = -1f;
+        if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1f;
         if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1f;
-        if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.y = -1f;
+        if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.y -= 1f;
         if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.y += 1f;
 #else
-        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) move.x = -1f;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) move.x -= 1f;
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) move.x += 1f;
-        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) move.y = -1f;
+        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) move.y -= 1f;
         if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) move.y += 1f;
 #endif
 
-        // W trybie 4 kierunków ruch poziomy ma pierwszeństwo
         if (fourDirectionsOnly && move.x != 0f) move.y = 0f;
 
-        // Ta sama prędkość na wprost i po skosie
+        // Normalizacja sprawia, że postać idzie po skosie dokładnie z tą samą prędkością co na wprost
         return move.normalized;
     }
 }

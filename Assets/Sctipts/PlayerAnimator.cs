@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Animator))]
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerAnimator : MonoBehaviour
 {
@@ -13,19 +12,29 @@ public class PlayerAnimator : MonoBehaviour
 
     private void Awake()
     {
-        animator = GetComponent<Animator>();
+        // Szuka Animatora na obiekcie Player LUB na jego dziecku (np. obiekcie z grafiką)
+        animator = GetComponentInChildren<Animator>();
         rb = GetComponent<Rigidbody2D>();
+
+        if (animator == null)
+        {
+            Debug.LogError("[PlayerAnimator] Brak komponentu Animator na graczu ani jego dzieciach!");
+        }
     }
 
     private void Update()
     {
-        // Jeśli masz starsze Unity niż Unity 6, zamień linearVelocity na velocity
-        Vector2 velocity = rb.linearVelocity;
-        float speed = velocity.magnitude;
+        if (animator == null) return;
 
+#if UNITY_6000_0_OR_NEWER
+        Vector2 velocity = rb.linearVelocity;
+#else
+        Vector2 velocity = rb.velocity;
+#endif
+        float speed = velocity.magnitude;
         animator.SetFloat(SpeedHash, speed);
 
-        // Aktualizujemy kierunek tylko wtedy, gdy postać faktycznie się porusza
+        // Aktualizujemy kierunek w Blend Tree tylko podczas ruchu
         if (speed > 0.1f)
         {
             Vector2 direction = velocity.normalized;
