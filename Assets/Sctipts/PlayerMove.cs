@@ -38,9 +38,9 @@ public class PlayerMovement : MonoBehaviour
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
     }
 
-    void Update()
+        void Update()
     {
-        if (MenuManager.IsMenuOrPauseOpen || Time.timeScale == 0f)
+        if (MenuManager.IsMenuOrPauseOpen || PhoneSlideUI.IsPhoneOpen || Time.timeScale == 0f)
         {
             input = Vector2.zero;
             return;
@@ -55,6 +55,7 @@ public class PlayerMovement : MonoBehaviour
         if (flipSprite && sprite != null && input.x != 0f)
             sprite.flipX = input.x < 0f;
     }
+
 
     void FixedUpdate()
     {
