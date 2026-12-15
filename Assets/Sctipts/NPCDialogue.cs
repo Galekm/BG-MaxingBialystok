@@ -93,6 +93,9 @@ public class NPCDialogue : MonoBehaviour
         new System.Collections.Generic.List<NPCDialogue>();
     static NPCDialogue current; // jednocześnie działa tylko jeden dialog
 
+    /// <summary>Klatka, w której ostatnio zamknięto dialog (inne skrypty nie reagują wtedy na ten sam klawisz).</summary>
+    public static int LastClosedFrame { get; private set; } = -1;
+
     void Reset()
     {
         speakerName = gameObject.name;
@@ -484,6 +487,7 @@ public class NPCDialogue : MonoBehaviour
         isOpen = false;
         choosing = false;
         current = null;
+        LastClosedFrame = Time.frameCount;
         HideOptions();
         ShowName(true); // przywraca układ wspólnego okna
         if (dialoguePanel != null) dialoguePanel.SetActive(false);
