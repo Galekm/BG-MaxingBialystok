@@ -68,7 +68,7 @@ Camera:
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 37
-  orthographic: 0
+  orthographic: 1
   orthographic size: 5
   m_Depth: 0
   m_CullingMask:
@@ -277,6 +277,7 @@ GameObject:
   - component: {fileID: 8720426754240929196}
   - component: {fileID: 9096015423960403451}
   - component: {fileID: 619351996909778782}
+  - component: {fileID: 3452037071900878741}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -646,7 +647,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 6f58bb557e7d08a44b1bf249dc299cf6, type: 3}
   stepInterval: 0.35
   minTimeBetweenSteps: 0.22
-  volume: 0.5
+  volume: 0.375
   minPitch: 0.9
   maxPitch: 1.1
   fadeOutDuration: 0.08
@@ -675,3 +676,11 @@ MonoBehaviour:
   spawnInterval: 0.22
   particlesPerStep: 3
   minMoveThreshold: 0.001
+--- !u!81 &3452037071900878741
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6343988895641867420}
+  m_Enabled: 1
