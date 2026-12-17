@@ -2264,7 +2264,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 2110561150}
         m_TargetAssemblyTypeName: PhoneSlideUI, Assembly-CSharp
         m_MethodName: TogglePhone
         m_Mode: 1
@@ -14464,6 +14464,17 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 7.125929, y: 2.1841078}
   m_EdgeRadius: 0
+--- !u!114 &2110561150 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5186784518531051721, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+  m_PrefabInstance: {fileID: 1264797850}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43a118e5fbfc21f4bb1be000d4089a5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PhoneSlideUI
 --- !u!1 &2118459236
 GameObject:
   m_ObjectHideFlags: 0
