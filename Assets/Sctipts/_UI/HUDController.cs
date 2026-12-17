@@ -8,10 +8,10 @@ namespace OneHundredDays.UI
     public class HUDController : MonoBehaviour
     {
         [Header("Lewy górny róg - Czas i Energia")]
-        [SerializeField] private TMP_Text dayAndDateText; // Np. "Dzień 1/100 · 01.03 · poranek"
-        [SerializeField] private TMP_Text energyText;     // Np. "Energia: 3/5"
+        [SerializeField] private TMP_Text dayAndDateText;
+        [SerializeField] private TMP_Text energyText;
         [SerializeField] private Image phaseIconImage;
-        [SerializeField] private Sprite[] phaseSprites;   // 0: Poranek, 1: PlanDnia, 2: Wykonanie, 3: Wieczor, 4: Podsumowanie
+        [SerializeField] private Sprite[] phaseSprites;
 
         [Header("Prawy górny róg - Telefon")]
         [SerializeField] private Button phoneButton;
@@ -34,7 +34,6 @@ namespace OneHundredDays.UI
 
         private void Update()
         {
-            // Ukrywamy HUD, gdy otwarte jest Menu Główne
             if (hudContainer != null)
             {
                 bool shouldShow = !MenuManager.IsMenuOrPauseOpen &&
@@ -65,7 +64,7 @@ namespace OneHundredDays.UI
             }
             if (gm.Stats != null)
             {
-                gm.Stats.OnEnergyChanged += HandleEnergyChanged;
+                gm.Stats.OnStatsChanged += RefreshAll;
             }
 
             isSubscribed = true;
@@ -83,7 +82,7 @@ namespace OneHundredDays.UI
             }
             if (gm.Stats != null)
             {
-                gm.Stats.OnEnergyChanged -= HandleEnergyChanged;
+                gm.Stats.OnStatsChanged -= RefreshAll;
             }
         }
 
@@ -93,19 +92,12 @@ namespace OneHundredDays.UI
             if (gm == null || gm.State == null) return;
 
             UpdateDateAndPhaseDisplay();
-            HandleEnergyChanged(gm.State.energy);
+            UpdateEnergyDisplay(gm.State.GetStat(StatType.Energia));
             UpdateUnreadMessagesCount(gm.State.GetFact("unread_messages", 0));
         }
 
-        private void HandleDayStarted(int day)
-        {
-            UpdateDateAndPhaseDisplay();
-        }
-
-        private void HandlePhaseChanged(DayPhase newPhase)
-        {
-            UpdateDateAndPhaseDisplay();
-        }
+        private void HandleDayStarted(int day) => UpdateDateAndPhaseDisplay();
+        private void HandlePhaseChanged(DayPhase newPhase) => UpdateDateAndPhaseDisplay();
 
         private void UpdateDateAndPhaseDisplay()
         {
@@ -124,15 +116,14 @@ namespace OneHundredDays.UI
             }
         }
 
-        private void HandleEnergyChanged(int currentEnergy)
+        private void UpdateEnergyDisplay(int currentEnergy)
         {
             if (energyText != null)
             {
-                energyText.text = $"Energia: {currentEnergy}/5";
+                energyText.text = $"Energia: {currentEnergy}/100";
             }
         }
 
-        // Kolega od telefonu może wywołać tę metodę po przyjściu lub przeczytaniu wiadomości
         public void UpdateUnreadMessagesCount(int count)
         {
             if (unreadBadgeObject != null)

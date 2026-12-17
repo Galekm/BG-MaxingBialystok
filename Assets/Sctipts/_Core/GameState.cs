@@ -7,32 +7,38 @@ namespace OneHundredDays.Core
     [Serializable]
     public class GameState
     {
-        [Header("Wersja i postęp czasu")]
-        public int saveVersion = 1;
-        public int day = 1; // 1 - 100 (1 marca - 8 czerwca)
+        [Header("Wersja i czas (100 dni do 30. urodzin)")]
+        public int saveVersion = 3;
+        public int day = 1; // 1 - 100
         public DayPhase currentPhase = DayPhase.Poranek;
-        public int energy = 3; // 1 - 5
 
-        [Header("Statystyki (0-100) i Więzi (0-10)")]
-        // Indeksy odpowiadają enumowi StatType
-        public int[] stats = new int[6] { 15, 40, 35, 20, 10, 20 };
-        // Indeksy odpowiadają enumowi CharacterId (Kuba: 5, Bartek: 0, Mama: 6, Natalia: 0)
-        public int[] bonds = new int[4] { 5, 0, 6, 0 };
+        [Header("6 Głównych Statystyk (0-100)")]
+        // Samopoczucie: 10, Kondycja: 5, Samoakceptacja: 0, Siła: 20, Zdrowie: 12, Energia: 15
+        public int[] stats = new int[6] { 10, 5, 0, 20, 12, 15 };
 
-        [Header("Ukryte liczniki i wynik drogi")]
-        public int pathScore = 0; // Zakres -300 do +300
-        public int overloadCounter = 0; // Licznik przeciążenia (warunek kontuzji >= 4)
-        public int resilience = 0; // Konstruktywnie rozwiązane przeszkody (W6)
-        public bool isFatigued = false; // Flaga Przemęczenie na następny dzień
+        [Header("Budżet i parametry Adama")]
+        public int money = 1800;          // 1800 zł na przeżycie miesiąca
+        public float currentWeight = 90f; // Start: 90 kg (wzrost 1,79 m)
+        public int skippedObstaclesCount = 0; // Licznik ominiętych przeszkód (przywołuje mentora Gigi)
+
+        [Header("Relacje z postaciami (0-10)")]
+        public int[] bonds = new int[8] { 5, 0, 7, 5, 0, 0, 0, 0 };
+
+        [Header("Stany fizyczne i liczniki")]
+        public int pathScore = 0;
+        public int overloadCounter = 0;   // Ryzyko kontuzji przy zbyt ciężkim treningu
+        public int resilience = 0;        // Wytrwałość i wygrane minigry w przeszkodach
+        public bool isInjured = false;    // Kontuzja (obniża Kondycję i Zdrowie)
+        public bool isSick = false;       // Choroba (chwilowo zmniejsza Zdrowie)
+        public bool grandmaVisitUnlocked = false; // Odblokowane telefonem w sobotę
 
         [Header("Pamięć gry (Fakty, Echa, Historia)")]
         public List<FactEntry> facts = new List<FactEntry>();
         public List<ScheduledEcho> echoes = new List<ScheduledEcho>();
         public List<DayRecord> history = new List<DayRecord>();
-        public string[] lastPlan = new string[3]; // ID opcji ze slotów A, B, C
+        public string[] lastPlan = new string[3];
         public int rngSeed;
 
-        // Szybki słownik w pamięci RAM (przepisywany do listy facts przed zapisem)
         [NonSerialized] private Dictionary<string, int> factCache;
 
         public GameState()
@@ -40,7 +46,7 @@ namespace OneHundredDays.Core
             rngSeed = Environment.TickCount;
         }
 
-        // --- Metody dostępu do Statystyk i Więzi ---
+        // --- Statystyki (0-100) ---
 
         public int GetStat(StatType type) => stats[(int)type];
 
@@ -54,6 +60,8 @@ namespace OneHundredDays.Core
             SetStat(type, GetStat(type) + delta);
         }
 
+        // --- Relacje (0-10) ---
+
         public int GetBond(CharacterId character) => bonds[(int)character];
 
         public void SetBond(CharacterId character, int value)
@@ -66,14 +74,14 @@ namespace OneHundredDays.Core
             SetBond(character, GetBond(character) + delta);
         }
 
-        // Wyliczana dynamicznie: średnia Więzi z 4 bliskich * 10 (skala 0-100)
         public int GetRelationsStat()
         {
-            int sum = bonds[0] + bonds[1] + bonds[2] + bonds[3];
-            return Mathf.RoundToInt((sum / 4f) * 10f);
+            // Średnia z kluczowych relacji (Piotrula, Kasia, Babcia Bogusia)
+            int sum = bonds[(int)CharacterId.Piotrula] + bonds[(int)CharacterId.Kasia] + bonds[(int)CharacterId.BabciaBogusia];
+            return Mathf.RoundToInt((sum / 3f) * 10f);
         }
 
-        // --- Metody obsługi Faktów (flagi 0/1 oraz liczniki) ---
+        // --- Fakty ---
 
         private void EnsureFactCache()
         {
@@ -103,7 +111,6 @@ namespace OneHundredDays.Core
             SetFact(key, GetFact(key) + delta);
         }
 
-        // Wywoływane przez SaveManager tuż przed zapisem JSON
         public void PrepareForSerialization()
         {
             if (factCache == null) return;
@@ -114,7 +121,6 @@ namespace OneHundredDays.Core
             }
         }
 
-        // Wywoływane przez SaveManager tuż po wczytaniu JSON
         public void OnAfterDeserialization()
         {
             factCache = null;
@@ -136,15 +142,15 @@ namespace OneHundredDays.Core
         public int dueDay;
         public int latestDay;
         public int causeDay;
-        public string causeText; // Tekst na turkusowej pieczątce Echa
+        public string causeText;
     }
 
     [Serializable]
     public class DayRecord
     {
         public int day;
-        public int direction; // +1 budujący, 0 neutralny, -1 zaniedbujący (kolor na Mapie 100 dni)
+        public int direction;
         public string notebookLine;
-        public List<int> echoCauseDays = new List<int>(); // Nici łączące przyczyny ze skutkiem
+        public List<int> echoCauseDays = new List<int>();
     }
 }

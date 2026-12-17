@@ -13,18 +13,15 @@ namespace OneHundredDays.Systems
             state = gameState;
         }
 
-        // Rejestruje kierunek wyboru gracza (+1, 0, -1) pod wynik drogi i kolor dnia na Mapie 100 dni
         public void RecordChoiceDirection(int rawDirection, bool isRestAction = false)
         {
             if (state == null) return;
 
             int finalDirection = rawDirection;
 
-            // Reguła z rozdziału 10 GDD: Odpoczynek liczy się jako +1, gdy Energia <= 2 albo Adam jest chory
             if (isRestAction)
             {
-                bool isSick = state.GetFact("is_sick") == 1 || state.GetStat(StatType.Zdrowie) < 40;
-                if (state.energy <= 2 || isSick)
+                if (state.GetStat(StatType.Energia) <= 25 || state.isSick)
                 {
                     finalDirection = 1;
                 }
@@ -32,7 +29,6 @@ namespace OneHundredDays.Systems
 
             state.pathScore = Mathf.Clamp(state.pathScore + finalDirection, -300, 300);
 
-            // Aktualizujemy kierunek bieżącego dnia w historii (dla Mapy 100 dni)
             DayRecord todayRecord = GetOrCreateTodayRecord();
             todayRecord.direction = Mathf.Clamp(todayRecord.direction + finalDirection, -1, 1);
         }
@@ -48,34 +44,29 @@ namespace OneHundredDays.Systems
             return record;
         }
 
-        // --- Wyliczanie jednego z 4 zakończeń w dniu 100 (Rozdział 10 GDD) ---
         public EndingType EvaluateEnding()
         {
             if (state == null) return EndingType.B_PozostanieWMiejscu;
 
-            // 1. Stan (40%): (Forma + Zdrowie + Nastrój + Dyscyplina + Rozwój + Relacje + 2 * Samoakceptacja) / 8
             float stan = (
-                state.GetStat(StatType.Forma) +
+                state.GetStat(StatType.Samopoczucie) +
+                state.GetStat(StatType.Kondycja) +
+                state.GetStat(StatType.Sila) +
                 state.GetStat(StatType.Zdrowie) +
-                state.GetStat(StatType.Nastroj) +
-                state.GetStat(StatType.Dyscyplina) +
-                state.GetStat(StatType.Rozwoj) +
+                state.GetStat(StatType.Energia) +
                 state.GetRelationsStat() +
                 (2 * state.GetStat(StatType.Samoakceptacja))
             ) / 8f;
 
-            // 2. Droga (40%): (pathScore + 300) / 6
             float droga = (state.pathScore + 300f) / 6f;
 
-            // 3. Momenty (20%): min(100, 15 * resilience + 25 za konstruktywny wybór w dniu 88 [P24])
             int p24Bonus = (state.GetFact("P24_constructive") == 1) ? 25 : 0;
             float momenty = Mathf.Min(100f, (15f * state.resilience) + p24Bonus);
 
-            // Wynik końcowy (0 - 100)
             float totalScore = (0.4f * stan) + (0.4f * droga) + (0.2f * momenty);
 
             int selfAcceptance = state.GetStat(StatType.Samoakceptacja);
-            int mood = state.GetStat(StatType.Nastroj);
+            int mood = state.GetStat(StatType.Samopoczucie);
             int relations = state.GetRelationsStat();
 
             bool hasStrongBond = false;
@@ -90,7 +81,6 @@ namespace OneHundredDays.Systems
 
             EndingType result;
 
-            // Warunki z tabeli w rozdziale 10 GDD:
             if (totalScore < 38f || (mood < 25 && relations < 25))
             {
                 result = EndingType.A_PograzanieSie;
@@ -109,7 +99,7 @@ namespace OneHundredDays.Systems
             }
 
             SaveEndingToProfile(result);
-            Debug.Log($"[StoryManager] Finał Dnia 100 -> Wynik: {totalScore:F1} (Stan:{stan:F1}, Droga:{droga:F1}, Momenty:{momenty:F1}) => Zakończenie: {result}");
+            Debug.Log($"[StoryManager] Finał Dnia 100 -> Wynik: {totalScore:F1} => Zakończenie: {result}");
             return result;
         }
 
@@ -121,7 +111,6 @@ namespace OneHundredDays.Systems
             if (!profile.unlockedEndings.Contains(endingKey))
                 profile.unlockedEndings.Add(endingKey);
 
-            // Zapisujemy ostatni wpis notatnika pod Nową Grę+
             if (state.history.Count > 0)
             {
                 string lastEntry = state.history[state.history.Count - 1].notebookLine;

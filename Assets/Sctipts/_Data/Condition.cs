@@ -6,11 +6,12 @@ namespace OneHundredDays.Data
 {
     public enum CondType
     {
-        Fact,       // Np. "kuba_ignored", "met_bartek"
-        Stat,       // Forma, Zdrowie, Nastroj, Dyscyplina, Rozwoj, Samoakceptacja, Relacje
-        Bond,       // Kuba, Bartek, Mama, Natalia
-        Day,        // Aktualny dzień (1-100)
-        Energy      // Aktualna Energia (1-5)
+        Fact,
+        Stat,
+        Bond,
+        Day,
+        Energy,
+        Money
     }
 
     public enum CompareOp
@@ -25,7 +26,7 @@ namespace OneHundredDays.Data
     public class Condition
     {
         public CondType type = CondType.Fact;
-        public string key;          // Nazwa faktu lub nazwa z enuma StatType / CharacterId (np. "Kuba", "Nastroj")
+        public string key;
         public CompareOp op = CompareOp.AtLeast;
         public int value;
     }
@@ -70,7 +71,10 @@ namespace OneHundredDays.Data
                     return state.day;
 
                 case CondType.Energy:
-                    return state.energy;
+                    return state.GetStat(StatType.Energia);
+
+                case CondType.Money:
+                    return state.money;
 
                 case CondType.Stat:
                     if (cond.key.Equals("Relacje", StringComparison.OrdinalIgnoreCase))

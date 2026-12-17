@@ -53,23 +53,21 @@ namespace OneHundredDays.Systems
 
             GameState state = gm.State;
 
-            // Główne okno debugowania po lewej stronie ekranu
-            GUILayout.BeginArea(new Rect(10, 10, 360, Screen.height - 20), "100 DAYS - PANEL DEBUGOWANIA (F1)", GUI.skin.window);
+            GUILayout.BeginArea(new Rect(10, 10, 370, Screen.height - 20), "100 DAYS - PANEL DEBUGOWANIA (F1)", GUI.skin.window);
             scrollPos = GUILayout.BeginScrollView(scrollPos);
 
-            // --- 1. CZAS I NAWIGACJA DNI ---
+            // --- 1. CZAS I BUDŻET ---
             GUILayout.Label($"<b>DZIEŃ: {state.day}/100 ({gm.Day.GetFormattedCalendarDate()}) | Faza: {state.currentPhase}</b>");
-            GUILayout.Label($"Energia: {state.energy}/5 | PathScore: {state.pathScore} | Resilience: {state.resilience}");
+            GUILayout.Label($"Energia: {state.GetStat(StatType.Energia)}/100 | Budżet: {state.money} zł | Waga: {state.currentWeight} kg");
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("+1 Dzień"))
-            {
-                gm.Day.CompleteDayAndGoNext("[DEBUG] Pominięty dzień.");
-            }
-            if (GUILayout.Button("Następna faza"))
-            {
-                gm.Day.AdvancePhase();
-            }
+            if (GUILayout.Button("-100 zł")) gm.Stats.SpendMoney(100);
+            if (GUILayout.Button("+100 zł")) gm.Stats.AddMoney(100);
+            if (GUILayout.Button("+1 Dzień")) gm.Day.CompleteDayAndGoNext("[DEBUG] Pominięty dzień.");
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Następna faza")) gm.Day.AdvancePhase();
             if (GUILayout.Button("Test Zakończenia"))
             {
                 EndingType ending = gm.Story.EvaluateEnding();
@@ -93,27 +91,27 @@ namespace OneHundredDays.Systems
             GUILayout.Space(10);
 
             // --- 2. STATYSTYKI (0-100) ---
-            GUILayout.Label("<b>STATYSTYKI (0-100)</b>");
+            GUILayout.Label("<b>6 STATYSTYK (0-100)</b>");
             foreach (StatType stat in Enum.GetValues(typeof(StatType)))
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label($"{stat}: {state.GetStat(stat)}", GUILayout.Width(160));
+                GUILayout.Label($"{stat}: {state.GetStat(stat)}/100", GUILayout.Width(170));
                 if (GUILayout.Button("-5", GUILayout.Width(35))) gm.Stats.ModifyStat(stat, -5);
                 if (GUILayout.Button("-1", GUILayout.Width(35))) gm.Stats.ModifyStat(stat, -1);
                 if (GUILayout.Button("+1", GUILayout.Width(35))) gm.Stats.ModifyStat(stat, +1);
                 if (GUILayout.Button("+5", GUILayout.Width(35))) gm.Stats.ModifyStat(stat, +5);
                 GUILayout.EndHorizontal();
             }
-            GUILayout.Label($"Relacje (wyliczane): {state.GetRelationsStat()}/100 | Samoakceptacja: {gm.Stats.GetSelfAcceptanceLabel()}");
+            GUILayout.Label($"Relacje (wyliczane): {state.GetRelationsStat()}/100");
 
             GUILayout.Space(10);
 
             // --- 3. WIĘZI Z POSTACIAMI (0-10) ---
-            GUILayout.Label("<b>WIĘZI Z BLISKIMI (0-10)</b>");
+            GUILayout.Label("<b>RELACJE Z POSTACIAMI (0-10)</b>");
             foreach (CharacterId person in Enum.GetValues(typeof(CharacterId)))
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label($"{person}: {state.GetBond(person)}/10", GUILayout.Width(160));
+                GUILayout.Label($"{person}: {state.GetBond(person)}/10", GUILayout.Width(170));
                 if (GUILayout.Button("-1", GUILayout.Width(45))) gm.Stats.ModifyBond(person, -1);
                 if (GUILayout.Button("+1", GUILayout.Width(45))) gm.Stats.ModifyBond(person, +1);
                 GUILayout.EndHorizontal();

@@ -9,29 +9,18 @@ public class PhoneSlideUI : MonoBehaviour
     [SerializeField] private RectTransform phoneRect;
 
     [Header("Pozycje wysuwania (w pikselach UI)")]
-    [Tooltip("Pozycja Y, gdy telefon jest wysunięty na ekran (np. 0 lub 20)")]
     [SerializeField] private float shownPosY = 10f;
-    [Tooltip("Pozycja Y, gdy telefon jest schowany poniżej ekranu (np. -350)")]
     [SerializeField] private float hiddenPosY = -350f;
-    [Tooltip("Szybkość wysuwania i chowania")]
     [SerializeField] private float slideSpeed = 12f;
 
-    [Header("Zakładki wewnątrz telefonu (opcjonalne)")]
-    [SerializeField] private GameObject messagesTab;
-    [SerializeField] private GameObject contactsTab;
-    [SerializeField] private GameObject calendarTab;
-
-    [Header("Blokada ruchu gracza")]
-    [SerializeField] private PlayerMovement playerMovement;
-
-    public void TogglePhone()
-    {
-        if (IsPhoneOpen)
-            ClosePhone();
-        else
-            OpenPhone();
-    }
-
+    [Header("Ekrany / Aplikacje wewnątrz telefonu")]
+    [Tooltip("Ekran główny telefonu z ikonkami aplikacji")]
+    [SerializeField] private GameObject homeScreenPanel;
+    [Tooltip("Aplikacja ze wszystkimi 6 statystykami, budżetem i wagą")]
+    [SerializeField] private GameObject statsAppPanel;
+    [Tooltip("Opcjonalne inne aplikacje (np. Kontakty / Wiadomości)")]
+    [SerializeField] private GameObject contactsAppPanel;
+    [SerializeField] private GameObject messagesAppPanel;
 
     public static bool IsPhoneOpen { get; private set; }
 
@@ -39,13 +28,6 @@ public class PhoneSlideUI : MonoBehaviour
 
     private void Start()
     {
-        if (playerMovement == null)
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null)
-                playerMovement = player.GetComponent<PlayerMovement>();
-        }
-
         IsPhoneOpen = false;
 
         if (phoneRect != null)
@@ -58,22 +40,21 @@ public class PhoneSlideUI : MonoBehaviour
 
     private void Update()
     {
-        // Blokada podczas otwartego Menu Głównego lub Pauzy
         if (MenuManager.IsMenuOrPauseOpen || Time.timeScale == 0f) return;
 
         if (WasTogglePressed())
         {
-            if (IsPhoneOpen)
-                ClosePhone();
-            else
-                OpenPhone();
+            TogglePhone();
         }
         else if (IsPhoneOpen && WasEscapePressed())
         {
-            ClosePhone();
+            // Jeśli jesteśmy wewnątrz jakiejś aplikacji, Esc cofa najpierw na pulpit telefonu
+            if (homeScreenPanel != null && !homeScreenPanel.activeSelf)
+                ShowHomeScreen();
+            else
+                ClosePhone();
         }
 
-        // Płynna animacja przesuwania telefonu w górę i w dół
         if (phoneRect != null && phoneRect.gameObject.activeSelf)
         {
             phoneRect.anchoredPosition = Vector2.Lerp(
@@ -82,13 +63,20 @@ public class PhoneSlideUI : MonoBehaviour
                 Time.deltaTime * slideSpeed
             );
 
-            // Wyłączamy obiekt dopiero, gdy całkowicie schowa się pod ekranem
             if (!IsPhoneOpen && Mathf.Abs(phoneRect.anchoredPosition.y - hiddenPosY) - 1f <= 0f)
             {
                 phoneRect.anchoredPosition = targetPosition;
                 phoneRect.gameObject.SetActive(false);
             }
         }
+    }
+
+    public void TogglePhone()
+    {
+        if (IsPhoneOpen)
+            ClosePhone();
+        else
+            OpenPhone();
     }
 
     public void OpenPhone()
@@ -99,10 +87,8 @@ public class PhoneSlideUI : MonoBehaviour
         phoneRect.gameObject.SetActive(true);
         targetPosition = new Vector2(phoneRect.anchoredPosition.x, shownPosY);
 
-        if (playerMovement != null)
-            playerMovement.enabled = false;
-
-        ShowMessagesTab();
+        // Przy każdym wyciągnięciu telefonu pokazujemy ekran główny z ikonkami
+        ShowHomeScreen();
     }
 
     public void ClosePhone()
@@ -111,20 +97,21 @@ public class PhoneSlideUI : MonoBehaviour
 
         IsPhoneOpen = false;
         targetPosition = new Vector2(phoneRect.anchoredPosition.x, hiddenPosY);
-
-        if (playerMovement != null)
-            playerMovement.enabled = true;
     }
 
-    public void ShowMessagesTab() => SetActiveTab(messagesTab);
-    public void ShowContactsTab() => SetActiveTab(contactsTab);
-    public void ShowCalendarTab() => SetActiveTab(calendarTab);
+    // --- Nawigacja między aplikacjami w telefonie ---
 
-    private void SetActiveTab(GameObject activeTab)
+    public void ShowHomeScreen() => SwitchToScreen(homeScreenPanel);
+    public void OpenStatsApp() => SwitchToScreen(statsAppPanel);
+    public void OpenContactsApp() => SwitchToScreen(contactsAppPanel);
+    public void OpenMessagesApp() => SwitchToScreen(messagesAppPanel);
+
+    private void SwitchToScreen(GameObject targetScreen)
     {
-        if (messagesTab != null) messagesTab.SetActive(messagesTab == activeTab);
-        if (contactsTab != null) contactsTab.SetActive(contactsTab == activeTab);
-        if (calendarTab != null) calendarTab.SetActive(calendarTab == activeTab);
+        if (homeScreenPanel != null) homeScreenPanel.SetActive(homeScreenPanel == targetScreen);
+        if (statsAppPanel != null) statsAppPanel.SetActive(statsAppPanel == targetScreen);
+        if (contactsAppPanel != null) contactsAppPanel.SetActive(contactsAppPanel == targetScreen);
+        if (messagesAppPanel != null) messagesAppPanel.SetActive(messagesAppPanel == targetScreen);
     }
 
     private bool WasTogglePressed()

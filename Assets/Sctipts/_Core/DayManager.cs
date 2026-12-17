@@ -19,7 +19,6 @@ namespace OneHundredDays.Core
         private ConsequenceManager consequenceManager;
         private StoryManager storyManager;
 
-        // Właściwości pomocnicze do łatwego sprawdzania dat i wydarzeń cyklicznych
         public int CurrentDay => state != null ? state.day : 1;
         public DayPhase CurrentPhase => state != null ? state.currentPhase : DayPhase.Poranek;
         public bool IsSunday => CurrentDay % 7 == 0;
@@ -37,21 +36,14 @@ namespace OneHundredDays.Core
             storyManager = story;
         }
 
-        // --- Rozpoczęcie nowego dnia (Faza 1: Poranek) ---
         public void StartDay()
         {
             if (state == null) return;
 
-            // 1. Obliczamy poranną Energię (1-5)
-            statsManager.CalculateMorningEnergy();
-
-            // 2. Tworzymy wpis w historii pod Mapę 100 dni
+            statsManager.ProcessMorningEnergyRecovery();
             storyManager.GetOrCreateTodayRecord();
-
-            // 3. Autozapis na początku każdego dnia (zgodnie z GDD)
             SaveManager.SaveGame(state);
 
-            // 4. Pobieramy dzisiejsze Echa z ConsequenceManager
             List<ScheduledEcho> dueEchoes = consequenceManager.TakeDueEchoes(state.day);
 
             SetPhase(DayPhase.Poranek);
@@ -62,10 +54,9 @@ namespace OneHundredDays.Core
                 OnMorningEchoesReady?.Invoke(dueEchoes);
             }
 
-            Debug.Log($"[DayManager] Rozpoczęto Dzień {state.day}/100 ({GetFormattedCalendarDate()}) | Energia: {state.energy}/5");
+            Debug.Log($"[DayManager] Rozpoczęto Dzień {state.day}/100 ({GetFormattedCalendarDate()}) | Energia: {state.GetStat(StatType.Energia)}/100 | Budżet: {state.money} zł");
         }
 
-        // --- Przechodzenie między fazami dnia ---
         public void AdvancePhase()
         {
             if (state == null) return;
@@ -78,7 +69,6 @@ namespace OneHundredDays.Core
 
                 case DayPhase.PlanDnia:
                     SetPhase(DayPhase.Wykonanie);
-                    // Jeśli to dzień Lustra (10, 20, 30... 90), powiadamiamy UI/EventManager
                     if (IsMirrorDay)
                         OnMirrorSceneTriggered?.Invoke();
                     break;
@@ -88,7 +78,6 @@ namespace OneHundredDays.Core
                     break;
 
                 case DayPhase.Wieczor:
-                    // Przeliczamy 8 reguł końca dnia (spadki za zaniedbanie, monotonia, niedziele)
                     statsManager.EndOfDay();
                     SetPhase(DayPhase.Podsumowanie);
 
@@ -109,7 +98,6 @@ namespace OneHundredDays.Core
             OnPhaseChanged?.Invoke(newPhase);
         }
 
-        // --- Zakończenie dnia i przejście do kolejnego (lub finału w Dniu 100) ---
         public void CompleteDayAndGoNext(string eveningNotebookLine = "")
         {
             if (state == null) return;
@@ -132,7 +120,6 @@ namespace OneHundredDays.Core
             StartDay();
         }
 
-        // Zwraca dokładną datę kalendarzową gry (Dzień 1 = 1.03, Dzień 100 = 8.06)
         public string GetFormattedCalendarDate()
         {
             DateTime startDate = new DateTime(2026, 3, 1);
