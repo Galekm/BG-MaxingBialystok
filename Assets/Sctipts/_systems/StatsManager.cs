@@ -242,5 +242,9 @@ namespace OneHundredDays.Systems
 
             OnStatsChanged?.Invoke();
         }
+
+        public void SetSleepQuality(bool goodSleep) => state?.SetFact(FactGoodSleepQuality, goodSleep ? 1 : 0);
+        public void SetDietQuality(bool goodDiet) => state?.SetFact(FactGoodDietToday, goodDiet ? 1 : 0);
+
     }
 }
