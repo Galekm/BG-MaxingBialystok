@@ -5,16 +5,13 @@ using UnityEngine;
 namespace OneHundredDays.Core
 {
     [Serializable]
-    public class GameState
+    public class GameState : OneHundredDays.Systems.PlayerStatValues
     {
         [Header("Wersja i czas (100 dni do 30. urodzin)")]
         public int saveVersion = 3;
+        public ObstacleProgress obstacles = new ObstacleProgress();
         public int day = 1; // 1 - 100
         public DayPhase currentPhase = DayPhase.Poranek;
-
-        [Header("6 Głównych Statystyk (0-100)")]
-        // Samopoczucie: 10, Kondycja: 5, Samoakceptacja: 0, Siła: 20, Zdrowie: 12, Energia: 15
-        public int[] stats = new int[6] { 10, 5, 0, 20, 12, 15 };
 
         [Header("Budżet i parametry Adama")]
         public int money = 1800;          // 1800 zł na przeżycie miesiąca
@@ -44,20 +41,6 @@ namespace OneHundredDays.Core
         public GameState()
         {
             rngSeed = Environment.TickCount;
-        }
-
-        // --- Statystyki (0-100) ---
-
-        public int GetStat(StatType type) => stats[(int)type];
-
-        public void SetStat(StatType type, int value)
-        {
-            stats[(int)type] = Mathf.Clamp(value, 0, 100);
-        }
-
-        public void AddStat(StatType type, int delta)
-        {
-            SetStat(type, GetStat(type) + delta);
         }
 
         // --- Relacje (0-10) ---

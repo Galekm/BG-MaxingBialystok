@@ -37,6 +37,7 @@ public class MenuManager : MonoBehaviour
 
     void Update()
     {
+        if (OneHundredDays.Core.ObstacleManager.Active) return;
         if (panelGlowne != null && panelGlowne.activeSelf)
             return;
 
@@ -72,6 +73,9 @@ public class MenuManager : MonoBehaviour
 
     public void WczytajGre()
     {
+        var manager = GameManager.Instance;
+        if (!manager) manager = new GameObject("GameManager").AddComponent<GameManager>();
+        manager.ContinueGame();
         if (!string.IsNullOrEmpty(nazwaScenyGry) && SceneManager.GetActiveScene().name != nazwaScenyGry)
             SceneManager.LoadScene(nazwaScenyGry);
 

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4000}
+  - component: {fileID: 11400000}
+  m_Layer: 0
+  m_Name: FallingBalls
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &4000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c32c6c631d464edb978c017efc2d7231, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier:
+  displayFont: {fileID: 12800000, guid: 2c25145d0d9c03142b6383d026a49986, type: 3}
+  baseSpeed: 5
+  fitnessBonus: 1
+  strengthBonus: 0.3
+  duration: 15
+  interval: 0.3
+  fallSpeed: 4.5
+  immunity: 1
+  startDelay: 2
+  plates:
+  - texture: {fileID: 2800000, guid: 855d1192fcd3c507d82b2eb3f2b0955a, type: 3}
+    kilograms: 2.5
+    padding: 0.125
+  - texture: {fileID: 2800000, guid: 9c1b5420b06466390bafc3dbb8e9150d, type: 3}
+    kilograms: 5
+    padding: 0.09375
+  - texture: {fileID: 2800000, guid: 4be33034c499eddadbc961ff503bdb37, type: 3}
+    kilograms: 10
+    padding: 0.0625
+  - texture: {fileID: 2800000, guid: 19f62ffaa3339a8d599e2f762c7ca2c0, type: 3}
+    kilograms: 20
+    padding: 0.03125
+  - texture: {fileID: 2800000, guid: 43a64d250e5a941c182b1527e7214467, type: 3}
+    kilograms: 25
+    padding: 0.0

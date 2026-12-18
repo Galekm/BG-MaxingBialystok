@@ -20,19 +20,21 @@ namespace OneHundredDays.Systems
 
         public void Initialize(GameState gameState)
         {
-            state = gameState;
+            state = gameState ?? throw new ArgumentNullException(nameof(gameState));
+            OnStatsChanged?.Invoke();
         }
 
         // --- 1. Obsługa Energii (najważniejsza statystyka) ---
 
         public bool HasEnoughEnergy(int requiredEnergy)
         {
-            if (state == null) return false;
+            if (state == null || requiredEnergy < 0) return false;
             return state.GetStat(StatType.Energia) >= requiredEnergy;
         }
 
         public bool TrySpendEnergy(int cost)
         {
+            if (state == null || cost < 0) return false;
             if (!HasEnoughEnergy(cost))
             {
                 Debug.LogWarning($"[StatsManager] Za mało Energii ({state.GetStat(StatType.Energia)}/{cost})!");
@@ -47,6 +49,9 @@ namespace OneHundredDays.Systems
         {
             if (state == null) return;
 
+            if (state.GetFact("sys_recovered_day") == state.day) return;
+            state.SetFact("sys_recovered_day", state.day);
+            RecoverTemporaryEffects();
             int recovery = 15; // Baza poranna
 
             if (state.GetFact(FactGoodSleepQuality) == 1)
@@ -115,29 +120,26 @@ namespace OneHundredDays.Systems
         {
             if (state == null) return;
 
-            if (foughtAndWon)
-            {
-                // Walka i wygrana minigierka: nagrody do statystyk, reset uników
-                state.skippedObstaclesCount = 0;
-                state.resilience += 1;
-                ModifyStat(StatType.Samopoczucie, 3 * difficultyLevel);
-                ModifyStat(StatType.Samoakceptacja, 2 * difficultyLevel);
-                RegisterDisciplineKept(true);
-            }
-            else
-            {
-                // Ominięcie przeszkody: kara tym większa, im cięższa przeszkoda
-                state.skippedObstaclesCount += 1;
-                ModifyStat(StatType.Samopoczucie, -3 * difficultyLevel);
-                ModifyStat(StatType.Samoakceptacja, -2 * difficultyLevel);
-                RegisterDisciplineKept(false);
+            int scale = foughtAndWon ? difficultyLevel : -difficultyLevel;
+            ModifyStat(StatType.Samopoczucie, 3 * scale);
+            ModifyStat(StatType.Samoakceptacja, 2 * scale);
+            RecordObstacleChoice(foughtAndWon);
+        }
 
-                // Jeśli gracz nadmiernie unika przeszkód, pojawia się mentor Gigi
-                if (state.skippedObstaclesCount >= 2)
-                {
-                    OnMentorGigiTriggered?.Invoke();
-                }
+        // Rewards are applied separately so custom events never pay twice.
+        public void RecordObstacleChoice(bool won)
+        {
+            if (state == null) return;
+            if (won)
+            {
+                state.skippedObstaclesCount = 0;
+                state.resilience++;
             }
+            else state.skippedObstaclesCount++;
+
+            RegisterDisciplineKept(won);
+            if (!won && state.skippedObstaclesCount >= 2)
+                OnMentorGigiTriggered?.Invoke();
         }
 
         // --- 4. Modyfikacja Statystyk i Kontuzje ---
@@ -150,8 +152,8 @@ namespace OneHundredDays.Systems
 
             if (delta > 0)
             {
-                if (type == StatType.Kondycja) state.SetFact(FactDaysWithoutCardio, 0);
-                if (type == StatType.Sila) state.SetFact(FactDaysWithoutStrength, 0);
+                if (type == StatType.Kondycja) state.SetFact(FactDaysWithoutCardio, -1);
+                if (type == StatType.Sila) state.SetFact(FactDaysWithoutStrength, -1);
             }
 
             OnStatsChanged?.Invoke();
@@ -193,13 +195,117 @@ namespace OneHundredDays.Systems
             OnStatsChanged?.Invoke();
         }
 
-        public void TriggerInjury(int severity = 5)
+        public void RegisterSleep(bool sufficientHours, bool goodQuality)
+        {
+            state.SetFact(FactGoodSleepQuality, sufficientHours && goodQuality ? 1 : 0);
+            if (!sufficientHours) ModifyStat(StatType.Energia, -3);
+            if (!goodQuality) ModifyStat(StatType.Energia, -2);
+        }
+
+        // Posiłki z własnymi efektami (np. pizza) ustawiają tylko bonus na poranek.
+        public void SetDietQuality(bool goodQuality)
         {
             if (state == null) return;
+            state.SetFact(FactGoodDietToday, goodQuality ? 1 : 0);
+        }
+
+        public void RegisterDiet(bool balanced, bool enoughCalories)
+        {
+            SetDietQuality(balanced && enoughCalories);
+            ModifyStat(StatType.Zdrowie, balanced ? 2 : -2);
+            if (!balanced) ModifyStat(StatType.Energia, -2);
+            if (!enoughCalories) ModifyStat(StatType.Energia, -4);
+        }
+
+        public void RegisterTravel(bool active)
+        {
+            ModifyStat(StatType.Kondycja, active ? 1 : -1);
+            if (active) RegisterActivity();
+        }
+
+        private void RegisterActivity()
+        {
+            state.SetFact("sys_active_day", state.day);
+            ModifyStat(StatType.Zdrowie, 1);
+        }
+
+        // Poziomy 1–3. Dwa przeciążenia bez odpoczynku powodują kontuzję.
+        public bool TryTrain(StatType target, int intensity)
+        {
+            if (state == null || state.isInjured || intensity < 1 || intensity > 3 ||
+                (target != StatType.Sila && target != StatType.Kondycja)) return false;
+
+            bool firstToday = state.GetFact("sys_training_day") != state.day;
+            int cost = 4 * intensity;
+            if (!TrySpendEnergy(cost)) return false;
+
+            state.SetFact("sys_training_day", state.day);
+            RegisterActivity();
+            ModifyStat(target, intensity);
+            if (intensity == 3)
+            {
+                if (++state.overloadCounter >= 2)
+                {
+                    state.overloadCounter = 0;
+                    TriggerInjury();
+                }
+            }
+            else
+            {
+                state.overloadCounter = 0;
+                if (firstToday) ModifyStat(StatType.Energia, cost + 1);
+            }
+            return true;
+        }
+
+        public void TriggerInjury(int severity = 5, int days = 3)
+        {
+            if (state == null || severity <= 0 || days <= 0) return;
             state.isInjured = true;
+            ApplyTemporaryLoss("injury", StatType.Zdrowie, severity, days);
             ModifyStat(StatType.Kondycja, -severity);
-            ModifyStat(StatType.Zdrowie, -severity);
-            ModifyStat(StatType.Samopoczucie, -3);
+            TriggerHardEvent(3, days);
+        }
+
+        public void TriggerIllness(int severity = 3, int days = 2)
+        {
+            if (state == null || severity <= 0 || days <= 0) return;
+            state.isSick = true;
+            ApplyTemporaryLoss("illness", StatType.Zdrowie, severity, days);
+        }
+
+        public void TriggerHardEvent(int severity, int days = 1)
+        {
+            if (state == null || severity <= 0 || days <= 0) return;
+            ApplyTemporaryLoss("event", StatType.Samopoczucie, severity, days);
+        }
+
+        private void ApplyTemporaryLoss(string key, StatType stat, int amount, int days)
+        {
+            // Zwracamy tylko faktycznie utracone punkty przy dolnym limicie 0.
+            int loss = Math.Min(amount, state.GetStat(stat));
+            state.AddFact("sys_loss_" + key, loss);
+            string until = "sys_until_" + key;
+            state.SetFact(until, Math.Max(state.GetFact(until), state.day + days));
+            ModifyStat(stat, -loss);
+        }
+
+        private bool RestoreIfDue(string key, StatType stat)
+        {
+            string until = "sys_until_" + key;
+            int day = state.GetFact(until);
+            if (day <= 0 || state.day < day) return false;
+            state.AddStat(stat, state.GetFact("sys_loss_" + key));
+            state.SetFact("sys_loss_" + key, 0);
+            state.SetFact(until, 0);
+            return true;
+        }
+
+        private void RecoverTemporaryEffects()
+        {
+            if (RestoreIfDue("injury", StatType.Zdrowie)) state.isInjured = false;
+            if (RestoreIfDue("illness", StatType.Zdrowie)) state.isSick = false;
+            RestoreIfDue("event", StatType.Samopoczucie);
         }
 
         // --- 5. Koniec Dnia ---
@@ -207,6 +313,14 @@ namespace OneHundredDays.Systems
         public void EndOfDay()
         {
             if (state == null) return;
+
+            if (state.GetFact("sys_finished_day") == state.day) return;
+            state.SetFact("sys_finished_day", state.day);
+            if (state.GetFact("sys_training_day") != state.day) state.overloadCounter = 0;
+            if (state.GetFact("sys_active_day") != state.day)
+            {
+                state.AddStat(StatType.Zdrowie, -1);
+            }
 
             // Niska Energia i Zdrowie obniżają Samopoczucie oraz Siłę
             if (state.GetStat(StatType.Energia) < 15 || state.GetStat(StatType.Zdrowie) < 15)
@@ -225,9 +339,6 @@ namespace OneHundredDays.Systems
             state.SetFact(FactDaysWithoutStrength, noStrength);
             if (noStrength >= 4) state.AddStat(StatType.Sila, -1);
 
-            // Choroba tymczasowo zmniejsza Zdrowie
-            if (state.isSick) state.AddStat(StatType.Zdrowie, -2);
-
             // Widoczne postępy fizyczne podnoszą Samoakceptację
             if (state.GetStat(StatType.Sila) >= 40 && state.GetStat(StatType.Kondycja) >= 35)
             {
@@ -244,7 +355,6 @@ namespace OneHundredDays.Systems
         }
 
         public void SetSleepQuality(bool goodSleep) => state?.SetFact(FactGoodSleepQuality, goodSleep ? 1 : 0);
-        public void SetDietQuality(bool goodDiet) => state?.SetFact(FactGoodDietToday, goodDiet ? 1 : 0);
 
     }
 }

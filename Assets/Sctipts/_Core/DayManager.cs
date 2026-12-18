@@ -40,13 +40,15 @@ namespace OneHundredDays.Core
         {
             if (state == null) return;
 
-            statsManager.ProcessMorningEnergyRecovery();
+            if (state.day > 1) statsManager.ProcessMorningEnergyRecovery();
             storyManager.GetOrCreateTodayRecord();
-            SaveManager.SaveGame(state);
+
 
             List<ScheduledEcho> dueEchoes = consequenceManager.TakeDueEchoes(state.day);
 
             SetPhase(DayPhase.Poranek);
+            ObstacleManager.Instance?.Schedule(state);
+            SaveManager.SaveGame(state);
             OnDayStarted?.Invoke(state.day);
 
             if (dueEchoes.Count > 0)
@@ -59,6 +61,7 @@ namespace OneHundredDays.Core
 
         public void AdvancePhase()
         {
+            if (ObstacleManager.Active) return;
             if (state == null) return;
 
             switch (state.currentPhase)
@@ -100,6 +103,7 @@ namespace OneHundredDays.Core
 
         public void CompleteDayAndGoNext(string eveningNotebookLine = "")
         {
+            if (ObstacleManager.Active) return;
             if (state == null) return;
 
             if (!string.IsNullOrEmpty(eveningNotebookLine))

@@ -276,6 +276,7 @@ GameObject:
   - component: {fileID: 9096015423960403451}
   - component: {fileID: 619351996909778782}
   - component: {fileID: 3452037071900878741}
+  - component: {fileID: 8734765094262150071}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -587,3 +588,15 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6343988895641867420}
   m_Enabled: 1
+--- !u!114 &8734765094262150071
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6343988895641867420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d24f5f860aeb4ef5bfc352f3418daa3f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::OneHundredDays.Systems.PlayerStats

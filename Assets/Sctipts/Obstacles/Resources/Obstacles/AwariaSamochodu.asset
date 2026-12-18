@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 913104ea95d845eb927ff98ae20acacd, type: 3}
+  m_Name: AwariaSamochodu
+  m_EditorClassIdentifier:
+  id: e09c0a30e7ad4a7e8ddcfb7ab2e1a202
+  description: W drodze na siłownię psuje ci się samochód.
+  skip: Zostaję w domu
+  fight: Jadę komunikacją miejską
+  minigamePrefab: {fileID: 11400000, guid: b9fee51819d6441e97c51e04cff52eea, type: 3}
+  difficulty: 2
+  storyDay: 0
+  firstDay: 1
+  lastDay: 100
+  weight: 1
+  cooldown: 10
+  once: 0
+  positive: 0
+  excludedScenes: []
+  conditions: []
+  effects:
+  - stat: 0
+    win: 2
+    skip: -2
+    customLoss: 0
+    loss: -1
+  - stat: 2
+    win: 1
+    skip: -1
+    customLoss: 0
+    loss: 0

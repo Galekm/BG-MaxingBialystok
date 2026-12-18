@@ -31,6 +31,7 @@ namespace OneHundredDays.Core
             DontDestroyOnLoad(gameObject);
 
             EnsureComponentsExist();
+            if (!TryGetComponent<ObstacleManager>(out _)) gameObject.AddComponent<ObstacleManager>();
         }
 
         private void EnsureComponentsExist()

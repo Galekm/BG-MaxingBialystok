@@ -42,6 +42,7 @@ namespace OneHundredDays.Systems
 
         private void OnGUI()
         {
+            if (OneHundredDays.Core.ObstacleManager.Active) return;
             if (!isVisible) return;
 
             var gm = GameManager.Instance;

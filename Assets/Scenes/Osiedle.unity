@@ -377,6 +377,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1185505366}
   - component: {fileID: 1185505367}
+  - component: {fileID: 1185505368}
   m_Layer: 0
   m_Name: Sklep
   m_TagString: Untagged
@@ -445,6 +446,66 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 10.050634, y: 3.9607139}
   m_EdgeRadius: 0
+--- !u!114 &1185505368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185505365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 803615c2d188d22789a428a513615759, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCDialogue
+  speakerName: Sklep
+  conversations:
+  - maxUses: 1
+    autoStart: 0
+    requiredFlags: 
+    blockingFlags: 
+    flagOnEnd: 
+    parts:
+    - speaker: 0
+      type: 1
+      typingSound: {fileID: 8300000, guid: 1785cfdee93ae3d5d99557b0e82a3d5d, type: 3}
+      speed: 0
+      text: hejze ino dymnadyna narodizlsie bog dziecina w bethlejem. w betlejem
+      options:
+      - label: 121212
+        goTo: 0
+        onSelected:
+          m_PersistentCalls:
+            m_Calls: []
+      - label: dwsdw
+        goTo: 0
+        onSelected:
+          m_PersistentCalls:
+            m_Calls: []
+      - label: aweqaa
+        goTo: 0
+        onSelected:
+          m_PersistentCalls:
+            m_Calls: []
+      goTo: 0
+  parts: []
+  dialogueFont: {fileID: 0}
+  fontSize: 16
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  selectedColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  marker: '* '
+  lettersPerSecond: 30
+  typingVolume: 0.5
+  commaPause: 4
+  sentencePause: 10
+  interactDistance: 2.5
+  dialoguePanel: {fileID: 0}
+  nameText: {fileID: 0}
+  bodyText: {fileID: 0}
+  optionTexts:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!1 &1552452300
 GameObject:
   m_ObjectHideFlags: 0
