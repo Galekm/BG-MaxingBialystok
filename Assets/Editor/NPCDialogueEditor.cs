@@ -26,7 +26,6 @@ public class NPCDialogueEditor : Editor
         DrawPropertiesExcluding(serializedObject, "m_Script", "parts", "conversations");
 
         SerializedProperty conversations = serializedObject.FindProperty("conversations");
-        int slots = dialogue.optionTexts != null ? dialogue.optionTexts.Length : 0;
         int remove = -1, moveUp = -1;
 
         EditorGUILayout.Space(10);
@@ -50,7 +49,7 @@ public class NPCDialogueEditor : Editor
                 Field(talk, "requiredFlags", "Wymaga warunku");
                 Field(talk, "blockingFlags", "Znika po warunku");
                 Field(talk, "flagOnEnd", "Po rozmowie spełnij");
-                DrawParts(talk.FindPropertyRelative("parts"), slots);
+                DrawParts(talk.FindPropertyRelative("parts"));
             }
 
             EditorGUILayout.EndVertical();
@@ -90,7 +89,7 @@ public class NPCDialogueEditor : Editor
         AddPart(parts, NPCDialogue.PartType.Zwykly);
     }
 
-    static void DrawParts(SerializedProperty parts, int slots)
+    static void DrawParts(SerializedProperty parts)
     {
         int removePart = -1;
         for (int i = 0; i < parts.arraySize; i++)
@@ -116,7 +115,7 @@ public class NPCDialogueEditor : Editor
             if (type.enumValueIndex == (int)NPCDialogue.PartType.Zwykly)
                 NextPopup(part.FindPropertyRelative("goTo"), parts.arraySize);
             else
-                DrawOptions(part.FindPropertyRelative("options"), parts.arraySize, slots);
+                DrawOptions(part.FindPropertyRelative("options"), parts.arraySize);
 
             EditorGUILayout.EndVertical();
         }
@@ -131,7 +130,7 @@ public class NPCDialogueEditor : Editor
         EditorGUILayout.EndHorizontal();
     }
 
-    static void DrawOptions(SerializedProperty options, int partCount, int slots)
+    static void DrawOptions(SerializedProperty options, int partCount)
     {
         int remove = -1;
 
@@ -149,9 +148,10 @@ public class NPCDialogueEditor : Editor
         }
 
         if (remove >= 0) options.DeleteArrayElementAtIndex(remove);
-        if (options.arraySize > slots)
-            EditorGUILayout.HelpBox("Okno ma tylko " + slots + " pola na opcje (Option Texts).", MessageType.Warning);
-        if (GUILayout.Button("+ Dodaj opcję")) AddOption(options);
+        if (options.arraySize > NPCinteractor.MaxOptions)
+            EditorGUILayout.HelpBox("W grze widać tylko pierwsze cztery opcje.", MessageType.Warning);
+        using (new EditorGUI.DisabledScope(options.arraySize >= NPCinteractor.MaxOptions))
+            if (GUILayout.Button("+ Dodaj opcję")) AddOption(options);
     }
 
     static void NextPopup(SerializedProperty goTo, int partCount)

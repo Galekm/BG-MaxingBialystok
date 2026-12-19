@@ -144,6 +144,15 @@ namespace OneHundredDays.Systems
 
         // --- 4. Modyfikacja Statystyk i Kontuzje ---
 
+        // Bez efektów treningu przy ręcznym ustawianiu wartości.
+        public void SetStat(StatType type, int value)
+        {
+            if (state == null) return;
+            int before = state.GetStat(type);
+            state.SetStat(type, value);
+            if (state.GetStat(type) != before) OnStatsChanged?.Invoke();
+        }
+
         public void ModifyStat(StatType type, int delta)
         {
             if (state == null || delta == 0) return;

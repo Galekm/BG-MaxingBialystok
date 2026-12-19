@@ -16,7 +16,7 @@ public class NPCDialogue : MonoBehaviour
     [Serializable]
     public class Option
     {
-        public string label = "Opcja";
+        [TextArea(1, 5)] public string label = "Opcja";
         public int goTo; // 0 = następna część, -1 = koniec, 1+ = numer części
         public UnityEvent onSelected;
     }
@@ -55,8 +55,12 @@ public class NPCDialogue : MonoBehaviour
     public Font dialogueFont;
     [Min(1)] public int fontSize = 16;
     public Color textColor = Color.white;
-    public Color selectedColor = Color.yellow;
-    public string marker = "* ";
+    public Color highlightColor = NPCinteractor.Highlight;
+
+    [Header("Dźwięki wyboru")]
+    public AudioClip moveSound;
+    public AudioClip confirmSound;
+    [Range(0f, 1f)] public float choiceVolume = 1f;
 
     [Header("Ustawienia")]
     [Tooltip("Domyślna liczba liter na sekundę")]
@@ -84,6 +88,7 @@ public class NPCDialogue : MonoBehaviour
     float typed;
     AudioSource voice;
     float bodyTop;
+    float panelGrowth;
     float pause;
     Part[] active;          // części trwającej rozmowy
     int conversation;
@@ -200,6 +205,11 @@ public class NPCDialogue : MonoBehaviour
         target.fontSize = fontSize;
         target.color = textColor;
         target.supportRichText = true;
+        target.horizontalOverflow = HorizontalWrapMode.Wrap;
+        target.verticalOverflow = VerticalWrapMode.Truncate;
+        target.resizeTextForBestFit = true;
+        target.resizeTextMinSize = Mathf.Min(6, fontSize);
+        target.resizeTextMaxSize = fontSize;
     }
 
     void Update()
@@ -286,7 +296,17 @@ public class NPCDialogue : MonoBehaviour
         bodyText.text = "";
         ShowName(active[index].speaker == Speaker.Postac);
 
-        if (string.IsNullOrEmpty(active[index].text) && HasOptions()) ShowOptions();
+        string line = active[index].text;
+        if (string.IsNullOrEmpty(line))
+        {
+            if (HasOptions()) ShowOptions();
+            return;
+        }
+
+        // Zmierz całą kwestię przed animacją, aby okno nie rosło przy każdej literze.
+        bodyText.text = line;
+        FitPanel(bodyText.preferredHeight);
+        bodyText.text = "";
     }
 
     // Myśli i otoczenie nie mają nazwy, więc tekst zajmuje też jej miejsce
@@ -384,8 +404,7 @@ public class NPCDialogue : MonoBehaviour
 
     bool HasOptions()
     {
-        return active[index].type == PartType.ZOpcjami && active[index].options != null && active[index].options.Length > 0 &&
-               optionTexts != null && optionTexts.Length > 0;
+        return active[index].type == PartType.ZOpcjami && active[index].options != null && active[index].options.Length > 0;
     }
 
     int Target(int goTo)
@@ -396,19 +415,86 @@ public class NPCDialogue : MonoBehaviour
 
     void ShowOptions()
     {
+        RestorePanel();
         choosing = true;
         selected = 0;
-        optionCount = Mathf.Min(active[index].options.Length, optionTexts.Length);
-        if (active[index].options.Length > optionTexts.Length)
-            Debug.LogWarning("NPCDialogue: za mało pól Option Texts dla wszystkich opcji.", this);
-
+        optionCount = Mathf.Min(active[index].options.Length, NPCinteractor.MaxOptions);
         bodyText.gameObject.SetActive(false);
-        for (int i = 0; i < optionCount; i++) optionTexts[i].gameObject.SetActive(true);
+        EnsureOptionFields();
         RefreshOptions();
+
+        float required = 0f;
+        for (int i = 0; i < optionCount; i++)
+        {
+            var field = optionTexts[i];
+            field.gameObject.SetActive(true);
+            LayoutOption(field, i, optionCount, bodyText.rectTransform);
+            required = Mathf.Max(required, field.preferredHeight + 4f);
+        }
+        FitPanel(required * (optionCount > 2 ? 2 : 1));
+    }
+
+    // Powiększ okno w górę, zanim Best Fit zmniejszy litery.
+    void FitPanel(float requiredHeight)
+    {
+        var panel = dialoguePanel.transform as RectTransform;
+        var area = bodyText.rectTransform;
+        if (panel && panel.parent is RectTransform canvas && area.anchorMax.y > area.anchorMin.y)
+        {
+            float missing = requiredHeight - area.rect.height;
+            panelGrowth = Mathf.Clamp(missing / (area.anchorMax.y - area.anchorMin.y),
+                0f, Mathf.Max(0f, canvas.rect.height - panel.offsetMax.y - 12f));
+            panel.offsetMax += Vector2.up * panelGrowth;
+        }
+    }
+
+    void EnsureOptionFields()
+    {
+        if (optionTexts == null || optionTexts.Length < optionCount)
+            Array.Resize(ref optionTexts, optionCount);
+        var parent = bodyText.transform.parent;
+        for (int i = 0; i < optionCount; i++)
+        {
+            if (optionTexts[i]) continue;
+            // Wspólne okno może już mieć pola dodane przez inną postać.
+            string id = "RuntimeOption" + (i + 1);
+            var child = parent.Find(id);
+            if (!child)
+            {
+                child = new GameObject(id, typeof(RectTransform), typeof(UnityEngine.UI.Text)).transform;
+                child.SetParent(parent, false);
+            }
+            var field = child.GetComponent<UnityEngine.UI.Text>();
+            field.font = bodyText.font;
+            field.raycastTarget = false;
+            Style(field);
+            optionTexts[i] = field;
+        }
+    }
+
+    public static void LayoutOption(UnityEngine.UI.Text field, int i, int count, RectTransform area)
+    {
+        Rect cell = NPCinteractor.Cell(i, count);
+        var rect = field.rectTransform;
+        rect.anchorMin = area.anchorMin +
+            Vector2.Scale(area.anchorMax - area.anchorMin, new Vector2(cell.xMin, 1f - cell.yMax));
+        rect.anchorMax = area.anchorMin +
+            Vector2.Scale(area.anchorMax - area.anchorMin, new Vector2(cell.xMax, 1f - cell.yMin));
+        rect.offsetMin = new Vector2(5, 2);
+        rect.offsetMax = new Vector2(-5, -2);
+        field.alignment = TextAnchor.MiddleCenter;
+    }
+
+    void RestorePanel()
+    {
+        if (panelGrowth != 0f && dialoguePanel)
+            ((RectTransform)dialoguePanel.transform).offsetMax -= Vector2.up * panelGrowth;
+        panelGrowth = 0f;
     }
 
     void HideOptions()
     {
+        RestorePanel();
         if (optionTexts == null) return;
         foreach (var option in optionTexts)
             if (option != null) option.gameObject.SetActive(false);
@@ -418,10 +504,8 @@ public class NPCDialogue : MonoBehaviour
     {
         for (int i = 0; i < optionCount; i++)
         {
-            bool isSelected = i == selected;
-            string prefix = isSelected ? marker : new string(' ', marker.Length);
-            optionTexts[i].text = prefix + active[index].options[i].label;
-            optionTexts[i].color = isSelected ? selectedColor : textColor;
+            optionTexts[i].text = NPCinteractor.Label(active[index].options[i].label, i == selected);
+            optionTexts[i].color = i == selected ? highlightColor : textColor;
         }
     }
 
@@ -434,30 +518,18 @@ public class NPCDialogue : MonoBehaviour
         else if (Pressed(Key2.Confirm)) Choose();
     }
 
-    // Wybiera najbliższą opcję w kierunku strzałki, niezależnie od ułożenia
     void Move(Vector2 direction)
     {
-        Vector2 from = optionTexts[selected].rectTransform.position;
-        int best = selected;
-        float bestScore = float.MaxValue;
-
-        for (int i = 0; i < optionCount; i++)
-        {
-            Vector2 delta = (Vector2)optionTexts[i].rectTransform.position - from;
-            float forward = Vector2.Dot(delta, direction);
-            if (forward <= 1f) continue;
-
-            float sideways = (delta - direction * forward).magnitude;
-            float score = delta.magnitude + 3f * sideways;
-            if (score < bestScore) { bestScore = score; best = i; }
-        }
-
-        selected = best;
+        int next = NPCinteractor.Move(selected, optionCount, (int)direction.x, -(int)direction.y);
+        if (next == selected) return;
+        selected = next;
+        if (moveSound) voice.PlayOneShot(moveSound, choiceVolume);
         RefreshOptions();
     }
 
     void Choose()
     {
+        if (confirmSound) voice.PlayOneShot(confirmSound, choiceVolume);
         Option option = active[index].options[selected];
         int next = Target(option.goTo);
 

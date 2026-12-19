@@ -10,6 +10,28 @@ namespace OneHundredDays.Systems
     {
         public static PlayerStats Instance { get; private set; }
 
+        [Header("Statystyki początkowe nowej gry")]
+        [SerializeField, Range(0, 100), InspectorName("Samopoczucie")] int mood = 10;
+        [SerializeField, Range(0, 100), InspectorName("Kondycja")] int fitness = 5;
+        [SerializeField, Range(0, 100), InspectorName("Samoakceptacja")] int selfAcceptance;
+        [SerializeField, Range(0, 100), InspectorName("Siła")] int strength = 20;
+        [SerializeField, Range(0, 100), InspectorName("Zdrowie")] int health = 12;
+        [SerializeField, Range(0, 100), InspectorName("Energia")] int energy = 15;
+
+        internal static GameState CreateInitialState()
+        {
+            var state = new GameState();
+            var player = Instance;
+            if (!player) return state;
+            state.SetStat(StatType.Samopoczucie, player.mood);
+            state.SetStat(StatType.Kondycja, player.fitness);
+            state.SetStat(StatType.Samoakceptacja, player.selfAcceptance);
+            state.SetStat(StatType.Sila, player.strength);
+            state.SetStat(StatType.Zdrowie, player.health);
+            state.SetStat(StatType.Energia, player.energy);
+            return state;
+        }
+
         public int Mood => GetStat(StatType.Samopoczucie);
         public int Fitness => GetStat(StatType.Kondycja);
         public int SelfAcceptance => GetStat(StatType.Samoakceptacja);

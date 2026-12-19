@@ -104,6 +104,8 @@ namespace OneHundredDays.Core
             return texture;
         }
 
+        internal static readonly Color BombColor = new Color32(224, 120, 103, 255);
+
         public override void Draw(Rect arena, GUIStyle text)
         {
             if (!disk) disk = MakeCircle(false);
@@ -126,7 +128,7 @@ namespace OneHundredDays.Core
                 }
                 else
                 {
-                    GUI.color = new Color32(224, 120, 103, 255);
+                    GUI.color = BombColor;
                     GUI.DrawTexture(Box(zone.center, Radius(age)), disk);
                 }
             }

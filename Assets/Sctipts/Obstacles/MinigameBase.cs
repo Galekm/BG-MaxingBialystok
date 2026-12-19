@@ -14,8 +14,11 @@ namespace OneHundredDays.Core
         public float DamageMultiplier { get; private set; }
         public float Damage(float baseDamage) => baseDamage * DamageMultiplier;
 
-        public void Begin(int level, int fitness, int strength, int health)
+        protected int StartingEnergy { get; private set; }
+
+        public void Begin(int level, int fitness, int strength, int health, int energy = 100)
         {
+            StartingEnergy = energy;
             Lives = health < 20 ? 1 : health < 50 ? 2 : 3;
             Speed = baseSpeed + fitnessBonus * Mathf.Clamp01(fitness / 100f);
             DamageMultiplier = 1 + strengthBonus * Mathf.Sqrt(Mathf.Clamp01(strength / 100f));
