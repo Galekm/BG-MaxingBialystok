@@ -52,7 +52,26 @@ namespace OneHundredDays.Core
         [SerializeField] string id;
         public string Id => id;
         [TextArea] public string description = "Co robisz?";
-        public string skip = "Odpuszczam", fight = "Podejmuję próbę";
+        [TextArea(1, 5)] public string skip = "Odpuszczam", fight = "Podejmuję próbę";
+
+        [Serializable]
+        public class ExtraChoice
+        {
+            [TextArea(1, 5), Tooltip("Pusta etykieta ukrywa opcję.")]
+            public string label;
+            [Tooltip("Puste pole oznacza odpuszczenie. Przypisz minigrę, aby podjąć próbę.")]
+            public MinigameBase minigame;
+        }
+
+        public ExtraChoice option3 = new ExtraChoice();
+        public ExtraChoice option4 = new ExtraChoice();
+
+        [Header("Dźwięki wyboru")]
+        public AudioClip moveSound;
+        public AudioClip confirmSound;
+        [Range(0f, 1f)] public float choiceVolume = 1f;
+
+        [Header("Wydarzenie")]
         public MinigameBase minigamePrefab;
         [Range(1,5)] public int difficulty = 1;
         [Min(0)] public int storyDay;

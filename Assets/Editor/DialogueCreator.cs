@@ -19,12 +19,6 @@ public static class DialogueCreator
             return;
         }
 
-        if (npc == null || !npc.scene.IsValid())
-        {
-            EditorUtility.DisplayDialog("Dialog", "Najpierw zaznacz postać (np. GG) w Hierarchy.", "OK");
-            return;
-        }
-
         var dialogue = npc.GetComponent<NPCDialogue>();
         if (dialogue == null) dialogue = Undo.AddComponent<NPCDialogue>(npc);
 
@@ -73,12 +67,13 @@ public static class DialogueCreator
             "Tutaj pojawi się dialog.");
         bodyText.alignment = TextAnchor.UpperLeft;
 
-        var options = new[]
+        var options = new UnityEngine.UI.Text[NPCinteractor.MaxOptions];
+        for (int i = 0; i < options.Length; i++)
         {
-            CreateText("Option1", inner.transform, new Vector2(0.08f, 0.42f), new Vector2(0.48f, 0.70f), "* Opcja1"),
-            CreateText("Option2", inner.transform, new Vector2(0.58f, 0.42f), new Vector2(0.98f, 0.70f), "Opcja2"),
-            CreateText("Option3", inner.transform, new Vector2(0.33f, 0.10f), new Vector2(0.73f, 0.38f), "Opcja3")
-        };
+            options[i] = CreateText("Option" + (i + 1), inner.transform, Vector2.zero, Vector2.one, "");
+            NPCDialogue.LayoutOption(options[i], i, options.Length, bodyText.rectTransform);
+            options[i].gameObject.SetActive(false);
+        }
 
         Undo.RecordObject(dialogue, "Dodaj dialog");
         dialogue.dialoguePanel = panel;
@@ -116,7 +111,7 @@ public static class DialogueCreator
         var text = go.AddComponent<UnityEngine.UI.Text>();
         text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         text.alignment = TextAnchor.MiddleLeft;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Truncate;
         text.text = content;
         text.raycastTarget = false;
         return text;

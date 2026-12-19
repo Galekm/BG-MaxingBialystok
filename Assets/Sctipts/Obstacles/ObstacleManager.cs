@@ -25,7 +25,11 @@ namespace OneHundredDays.Core
         ObstacleData current;
         MinigameBase game;
         GameState state;
-        bool open, preview, fight;
+        bool open, preview;
+        AudioSource choiceAudio;
+        readonly string[] labels = new string[NPCinteractor.MaxOptions];
+        readonly MinigameBase[] games = new MinigameBase[NPCinteractor.MaxOptions];
+        int selected, choiceCount;
         float previousScale;
         UnityEngine.EventSystems.EventSystem suspendedUI;
         string result;
@@ -118,7 +122,15 @@ namespace OneHundredDays.Core
             current = item;
             state = GameManager.Instance?.State;
             preview = test;
-            fight = true;
+            selected = 1;
+            choiceCount = 0;
+            if (item)
+            {
+                AddChoice(item.skip, null);
+                AddChoice(item.fight, item.minigamePrefab);
+                AddExtra(item.option3);
+                AddExtra(item.option4);
+            }
             open = true;
             // Prevent Enter/Space from activating menu buttons behind the overlay.
             suspendedUI = UnityEngine.EventSystems.EventSystem.current;
@@ -127,15 +139,38 @@ namespace OneHundredDays.Core
             Time.timeScale = 0;
         }
 
+        void AddExtra(ObstacleData.ExtraChoice option)
+        {
+            if (!string.IsNullOrWhiteSpace(option?.label)) AddChoice(option.label, option.minigame);
+        }
+
+        void AddChoice(string label, MinigameBase minigame)
+        {
+            labels[choiceCount] = label;
+            games[choiceCount++] = minigame;
+        }
+
+        void PlayChoice(AudioClip sound)
+        {
+            if (!sound) return;
+            if (!choiceAudio)
+            {
+                choiceAudio = gameObject.AddComponent<AudioSource>();
+                choiceAudio.playOnAwake = false;
+                choiceAudio.ignoreListenerPause = true;
+            }
+            choiceAudio.PlayOneShot(sound, current.choiceVolume);
+        }
+
         void Launch()
         {
-            var prefab = current ? current.minigamePrefab : previewGame;
+            var prefab = current ? games[selected] : previewGame;
             int level = current ? current.difficulty : previewLevel;
             // Testing from the title screen must not initialize or overwrite the campaign.
-            var stats = state ?? SaveManager.LoadGame() ?? new GameState();
+            var stats = state ?? (PlayerStats.Instance ? PlayerStats.CreateInitialState() : SaveManager.LoadGame() ?? new GameState());
             game = Instantiate(prefab, transform);
             game.Begin(level, stats.GetStat(StatType.Kondycja), stats.GetStat(StatType.Sila),
-                stats.GetStat(StatType.Zdrowie));
+                stats.GetStat(StatType.Zdrowie), stats.GetStat(StatType.Energia));
         }
 
         void Update()
@@ -171,11 +206,26 @@ namespace OneHundredDays.Core
                 if (won.HasValue) Finish(won.Value ? Outcome.Win : Outcome.Loss);
                 return;
             }
-            if (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame) fight = false;
-            if (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame) fight = true;
-            if (!k.enterKey.wasPressedThisFrame && !k.spaceKey.wasPressedThisFrame) return;
-            if (result != null) Close();
-            else if (fight) Launch();
+            bool confirm = k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame ||
+                           k.spaceKey.wasPressedThisFrame;
+            if (result != null)
+            {
+                if (confirm) Close();
+                return;
+            }
+            int dx = k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame ? -1 :
+                     k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame ? 1 : 0;
+            int dy = k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame ? -1 :
+                     k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame ? 1 : 0;
+            int next = NPCinteractor.Move(selected, choiceCount, dx, dy);
+            if (next != selected)
+            {
+                selected = next;
+                PlayChoice(current.moveSound);
+            }
+            if (!confirm) return;
+            PlayChoice(current.confirmSound);
+            if (games[selected]) Launch();
             else Finish(Outcome.Skip);
         }
 
@@ -215,6 +265,33 @@ namespace OneHundredDays.Core
             suspendedUI = null;
         }
 
+        void DrawFitted(Rect area, string text, bool highlighted = false)
+        {
+            var content = new GUIContent(text);
+            style.fontSize = 32;
+            while (style.fontSize > 10 && style.CalcHeight(content, area.width) > area.height)
+                style.fontSize--;
+            style.normal.textColor = highlighted ? NPCinteractor.Highlight : Color.white;
+            GUI.Label(area, content, style);
+            style.normal.textColor = Color.white;
+        }
+
+        void DrawChoices(Rect panel)
+        {
+            float top = panel.y + (choiceCount > 2 ? 190 : 240);
+            DrawFitted(new Rect(panel.x + 20, panel.y + 8, panel.width - 40, top - panel.y - 60),
+                current.description);
+            DrawFitted(new Rect(panel.x, top - 48, panel.width, 44), "Co robisz?");
+            float height = panel.yMax - top - 8;
+            for (int i = 0; i < choiceCount; i++)
+            {
+                Rect cell = NPCinteractor.Cell(i, choiceCount);
+                var area = new Rect(panel.x + cell.x * panel.width + 12, top + cell.y * height + 4,
+                    cell.width * panel.width - 24, cell.height * height - 8);
+                DrawFitted(area, NPCinteractor.Label(labels[i], i == selected), i == selected);
+            }
+        }
+
         void OnGUI()
         {
             if (!open) return;
@@ -248,17 +325,17 @@ namespace OneHundredDays.Core
                 style.fontSize = 40;
                 game.Draw(r, style);
             }
-            else if (result != null) GUI.Label(r, result, style);
             else
             {
-                GUI.Label(new Rect(64,105,872,185), current.description, style);
-                GUI.Label(new Rect(60,285,880,54), "Co robisz?", style);
-                GUI.Label(new Rect(50,350,435,140), (fight ? "" : "> ") + current.skip, style);
-                GUI.Label(new Rect(515,350,435,140), (fight ? "> " : "") + current.fight, style);
+                style.richText = true;
+                style.clipping = TextClipping.Clip;
+                if (result != null) DrawFitted(r, result);
+                else DrawChoices(r);
+                style.richText = false;
             }
             style.fontSize = game ? 30 : 22;
             GUI.Label(new Rect(0,r.yMax + 10,1000,48), game ? game.Controls :
-                result != null ? "Enter / Spacja    Dalej" : "A / D    Wybór          Enter / Spacja    Zatwierdź", style);
+                result != null ? "Enter / Spacja    Dalej" : "WASD / Strzałki    Wybór          Enter / Spacja    Zatwierdź", style);
             GUI.color = color;
             GUI.matrix = matrix;
         }

@@ -21,7 +21,7 @@ namespace OneHundredDays.Core
         static void GameTest()
         {
             var window = GetWindow<ObstaclePreview>(true, "Test minigry", true);
-            window.minSize = new Vector2(280, 135);
+            window.minSize = new Vector2(280, 180);
         }
 
         void OnGUI()
@@ -30,6 +30,7 @@ namespace OneHundredDays.Core
             if (GUILayout.Button("Spadające krążki", GUILayout.Height(36))) SelectGame(2);
             if (GUILayout.Button("Rosnące koła", GUILayout.Height(36))) SelectGame(3);
             if (GUILayout.Button("Spadające ścianki", GUILayout.Height(36))) SelectGame(4);
+            if (GUILayout.Button("Matematyka", GUILayout.Height(36))) SelectGame(5);
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
                 Close();
         }
@@ -91,7 +92,7 @@ namespace OneHundredDays.Core
             if (test == 1) manager.ForceEvent();
             else
             {
-                string key = test == 2 ? "FallingBalls" : test == 3 ? "GrowingCircles" : "FallingWalls";
+                string key = test == 2 ? "FallingBalls" : test == 3 ? "GrowingCircles" : test == 5 ? "MathQuadrants" : "FallingWalls";
                 var prefab = Resources.Load<GameObject>(key);
                 if (!prefab || !prefab.TryGetComponent<MinigameBase>(out var selected))
                 {

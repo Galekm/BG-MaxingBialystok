@@ -401,7 +401,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3720ba2a86854b8fda407168169ac225, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMove
-  moveSpeed: 2.75
+  moveSpeed: 3.5
   fourDirectionsOnly: 0
   flipSprite: 0
 --- !u!95 &4298580150065251478
@@ -598,5 +598,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d24f5f860aeb4ef5bfc352f3418daa3f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OneHundredDays.Systems.PlayerStats
+  mood: 10
+  fitness: 5
+  selfAcceptance: 0
+  strength: 20
+  health: 12
+  energy: 15

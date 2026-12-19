@@ -658,7 +658,7 @@ MonoBehaviour:
     parts:
     - speaker: 2
       type: 1
-      typingSound: {fileID: 8300000, guid: 1785cfdee93ae3d5d99557b0e82a3d5d, type: 3}
+      typingSound: {fileID: 8300000, guid: 83ddaf5c0ca0804dba0545bc5f0eee68, type: 3}
       speed: 0
       text: Dom Sasiada Marka, zapukac?
       options:
@@ -675,7 +675,7 @@ MonoBehaviour:
       goTo: 0
     - speaker: 2
       type: 0
-      typingSound: {fileID: 8300000, guid: 1785cfdee93ae3d5d99557b0e82a3d5d, type: 3}
+      typingSound: {fileID: 8300000, guid: 83ddaf5c0ca0804dba0545bc5f0eee68, type: 3}
       speed: 0
       text: ...Nikt nie odpowiada
       options:
@@ -692,10 +692,12 @@ MonoBehaviour:
       goTo: 0
   parts: []
   dialogueFont: {fileID: 12800000, guid: b49c50a8f7a0f3f4f848adae199fc4e8, type: 3}
-  fontSize: 16
+  fontSize: 30
   textColor: {r: 1, g: 1, b: 1, a: 1}
-  selectedColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  marker: '* '
+  highlightColor: {r: 0.6784314, g: 0.84705883, b: 1, a: 1}
+  moveSound: {fileID: 8300000, guid: 83ddaf5c0ca0804dba0545bc5f0eee68, type: 3}
+  confirmSound: {fileID: 8300000, guid: 83ddaf5c0ca0804dba0545bc5f0eee68, type: 3}
+  choiceVolume: 1
   lettersPerSecond: 30
   typingVolume: 0.5
   commaPause: 4
@@ -764,46 +766,6 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -9.45, y: 2.52, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &421060006
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 421060008}
-  - component: {fileID: 421060007}
-  m_Layer: 0
-  m_Name: AudioListener
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!81 &421060007
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 421060006}
-  m_Enabled: 1
---- !u!4 &421060008
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 421060006}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.91754, y: 1.64367, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -889,6 +851,38 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 439432107}
   m_CullTransparentMesh: 1
+--- !u!1 &445462448
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 445462449}
+  m_Layer: 0
+  m_Name: naprzedsionekschody
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &445462449
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445462448}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.53238, y: 1.40529, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1416953670}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &469869725
 GameObject:
   m_ObjectHideFlags: 0
@@ -1556,7 +1550,7 @@ Transform:
   m_GameObject: {fileID: 1048146904}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.48, y: -0.73, z: 0}
+  m_LocalPosition: {x: 2.48, y: -1.68, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2657,7 +2651,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SceneDoor
   targetScene: Dom
   targetSpawnId: dom_wejscie
-  interactKey: 0
+  interactKey: 1
   interactDistance: 1.5
   fadeTime: 0.4
 --- !u!4 &1279045762
@@ -2803,6 +2797,55 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &1416953669
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1416953670}
+  - component: {fileID: 1416953671}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1416953670
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1416953669}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.54, y: -1.87, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 445462449}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1416953671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1416953669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5375f15ee3a55d21a8c7945278411605, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneDoor
+  targetScene: Przedsionek
+  targetSpawnId: przedsionek_wejscie
+  interactKey: 1
+  interactDistance: 1.5
+  fadeTime: 0.4
 --- !u!1 &1482284464
 GameObject:
   m_ObjectHideFlags: 0
@@ -4645,7 +4688,6 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1610174158}
-  - {fileID: 421060008}
   - {fileID: 837729881}
   - {fileID: 199144145}
   - {fileID: 1619485413}
@@ -4653,3 +4695,4 @@ SceneRoots:
   - {fileID: 1009497825}
   - {fileID: 389442748}
   - {fileID: 2126943721}
+  - {fileID: 445462449}

@@ -45,7 +45,7 @@ namespace OneHundredDays.Core
         // --- Rozpoczęcie nowej rozgrywki (obsługuje też Nową Grę+) ---
         public void StartNewGame()
         {
-            State = new GameState();
+            State = PlayerStats.CreateInitialState();
 
             // Sprawdzamy, czy istnieje zapisany profil z poprzedniego przejścia (Nowa Gra+)
             PlayerProfile profile = SaveManager.LoadProfile();
