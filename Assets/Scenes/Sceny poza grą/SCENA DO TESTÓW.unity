@@ -2264,7 +2264,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2110561150}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: PhoneSlideUI, Assembly-CSharp
         m_MethodName: TogglePhone
         m_Mode: 1
@@ -3642,6 +3642,63 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.9077702, y: 1.4188147}
   m_EdgeRadius: 0
+--- !u!1001 &599416990
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 355.5476
+      objectReference: {fileID: 0}
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 221.41835
+      objectReference: {fileID: 0}
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8833337428028924136, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
+      propertyPath: m_Name
+      value: Stanczyk
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
 --- !u!1 &601974372
 GameObject:
   m_ObjectHideFlags: 0
@@ -11168,119 +11225,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1.956341}
   m_EdgeRadius: 0
---- !u!1001 &1264797850
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 379.2499
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 65.59349
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 908041689324050391, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 124.804
-      objectReference: {fileID: 0}
-    - target: {fileID: 1175749279750317593, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 6204955919585430419, guid: 25621801d6e8d87478ae1d907d44b7ff, type: 3}
-    - target: {fileID: 2538457703933944662, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 105.931
-      objectReference: {fileID: 0}
-    - target: {fileID: 2538457703933944662, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 105.931
-      objectReference: {fileID: 0}
-    - target: {fileID: 2538457703933944662, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -126
-      objectReference: {fileID: 0}
-    - target: {fileID: 2538457703933944662, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 316
-      objectReference: {fileID: 0}
-    - target: {fileID: 4464536325132841654, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -262.964
-      objectReference: {fileID: 0}
-    - target: {fileID: 4823107375330658795, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 222
-      objectReference: {fileID: 0}
-    - target: {fileID: 4974315797100668888, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -170.83101
-      objectReference: {fileID: 0}
-    - target: {fileID: 5186784518531051721, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: contactsAppPanel
-      value: 
-      objectReference: {fileID: 1717445139}
-    - target: {fileID: 6083431969980785874, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -70
-      objectReference: {fileID: 0}
-    - target: {fileID: 6750950070741299996, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -65.53601
-      objectReference: {fileID: 0}
-    - target: {fileID: 8155176250096379192, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 22.546995
-      objectReference: {fileID: 0}
-    - target: {fileID: 8178654044251073392, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 8864705480026379305, guid: f065a5b43fed9664481d1d38f793dc8e, type: 3}
-    - target: {fileID: 8833337428028924136, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_Name
-      value: Stanczyk
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
 --- !u!1 &1269767054
 GameObject:
   m_ObjectHideFlags: 0
@@ -12872,11 +12816,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1712194400}
   m_CullTransparentMesh: 1
---- !u!1 &1717445139 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1355311474780735408, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-  m_PrefabInstance: {fileID: 1264797850}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1771152538
 GameObject:
   m_ObjectHideFlags: 0
@@ -14525,17 +14464,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 7.125929, y: 2.1841078}
   m_EdgeRadius: 0
---- !u!114 &2110561150 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5186784518531051721, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-  m_PrefabInstance: {fileID: 1264797850}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 43a118e5fbfc21f4bb1be000d4089a5d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PhoneSlideUI
 --- !u!1 &2118459236
 GameObject:
   m_ObjectHideFlags: 0
@@ -15019,4 +14947,4 @@ SceneRoots:
   - {fileID: 459743687}
   - {fileID: 773520892}
   - {fileID: 1076288099}
-  - {fileID: 1264797850}
+  - {fileID: 599416990}
