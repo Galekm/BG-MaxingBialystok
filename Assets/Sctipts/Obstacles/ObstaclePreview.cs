@@ -21,7 +21,7 @@ namespace OneHundredDays.Core
         static void GameTest()
         {
             var window = GetWindow<ObstaclePreview>(true, "Test minigry", true);
-            window.minSize = new Vector2(280, 180);
+            window.minSize = new Vector2(280, 485);
         }
 
         void OnGUI()
@@ -31,6 +31,18 @@ namespace OneHundredDays.Core
             if (GUILayout.Button("Rosnące koła", GUILayout.Height(36))) SelectGame(3);
             if (GUILayout.Button("Spadające ścianki", GUILayout.Height(36))) SelectGame(4);
             if (GUILayout.Button("Matematyka", GUILayout.Height(36))) SelectGame(5);
+
+            GUILayout.Space(6);
+            if (GUILayout.Button("Wyciskanie sztangi (Siłownia)", GUILayout.Height(36))) SelectGame(6);
+            if (GUILayout.Button("Padel z Piotrulą", GUILayout.Height(36))) SelectGame(7);
+            if (GUILayout.Button("Zdrowe zakupy (Market)", GUILayout.Height(36))) SelectGame(8);
+            if (GUILayout.Button("Jazda starą Toyotą", GUILayout.Height(36))) SelectGame(9);
+
+            GUILayout.Space(6);
+            if (GUILayout.Button("Walka o skupienie (Pokusy)", GUILayout.Height(36))) SelectGame(10);
+            if (GUILayout.Button("Wchodzenie po schodach", GUILayout.Height(36))) SelectGame(11);
+            if (GUILayout.Button("Tłok w markecie", GUILayout.Height(36))) SelectGame(12);
+
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
                 Close();
         }
@@ -92,7 +104,22 @@ namespace OneHundredDays.Core
             if (test == 1) manager.ForceEvent();
             else
             {
-                string key = test == 2 ? "FallingBalls" : test == 3 ? "GrowingCircles" : test == 5 ? "MathQuadrants" : "FallingWalls";
+                string key = test switch
+                {
+                    2 => "FallingBalls",
+                    3 => "GrowingCircles",
+                    4 => "FallingWalls",
+                    5 => "MathQuadrants",
+                    6 => "BenchPress",
+                    7 => "PadelRally",
+                    8 => "HealthyMeal",
+                    9 => "TrafficDodge",
+                    10 => "FocusLock",
+                    11 => "StairClimb",
+                    12 => "CrowdWeave",
+                    _ => "FallingBalls"
+                };
+
                 var prefab = Resources.Load<GameObject>(key);
                 if (!prefab || !prefab.TryGetComponent<MinigameBase>(out var selected))
                 {

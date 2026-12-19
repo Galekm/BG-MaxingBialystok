@@ -85,6 +85,7 @@ namespace OneHundredDays.UI
             gm.Stats.ModifyStat(StatType.Energia, 10);
             gm.Stats.ModifyStat(StatType.Zdrowie, -3); // Niezdrowe jedzenie obniża zdrowie
             gm.Stats.SetDietQuality(false);
+            
 
             ShowFeedback($"Zamówiono Pizzę Diavola (-{pizzaCost} zł, +5 Samopoczucie, -3 Zdrowie)");
         }

@@ -322,8 +322,10 @@ MonoBehaviour:
   dialogueFont: {fileID: 12800000, guid: b49c50a8f7a0f3f4f848adae199fc4e8, type: 3}
   fontSize: 16
   textColor: {r: 1, g: 1, b: 1, a: 1}
-  selectedColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  marker: '* '
+  highlightColor: {r: 0.6784314, g: 0.84705883, b: 1, a: 1}
+  moveSound: {fileID: 0}
+  confirmSound: {fileID: 0}
+  choiceVolume: 1
   lettersPerSecond: 30
   typingVolume: 0.5
   commaPause: 4
@@ -3642,63 +3644,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.9077702, y: 1.4188147}
   m_EdgeRadius: 0
---- !u!1001 &599416990
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 355.5476
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 221.41835
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 150919208659926982, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8833337428028924136, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
-      propertyPath: m_Name
-      value: Stanczyk
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ccb5aaa074c802bbeb41c9518490e539, type: 3}
 --- !u!1 &601974372
 GameObject:
   m_ObjectHideFlags: 0
@@ -13223,8 +13168,10 @@ MonoBehaviour:
   dialogueFont: {fileID: 12800000, guid: b49c50a8f7a0f3f4f848adae199fc4e8, type: 3}
   fontSize: 18
   textColor: {r: 1, g: 1, b: 1, a: 1}
-  selectedColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  marker: '* '
+  highlightColor: {r: 0.6784314, g: 0.84705883, b: 1, a: 1}
+  moveSound: {fileID: 0}
+  confirmSound: {fileID: 0}
+  choiceVolume: 1
   lettersPerSecond: 30
   typingVolume: 0.5
   commaPause: 4
@@ -14947,4 +14894,3 @@ SceneRoots:
   - {fileID: 459743687}
   - {fileID: 773520892}
   - {fileID: 1076288099}
-  - {fileID: 599416990}
